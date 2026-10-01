@@ -1,0 +1,38 @@
+# Enforces the style rules in docs/conventions.md.
+# A style rule that lives only in prose is not enforced. This file is the truth.
+
+--swiftversion 6.0
+
+# Layout
+--indent 2
+--maxwidth 120
+--linebreaks lf
+--trimwhitespace always
+
+# Wrapping
+--wraparguments before-first
+--wrapparameters before-first
+--wrapcollections before-first
+--closingparen balanced
+
+# Import order. @testable imports group at the bottom.
+--importgrouping testable-last
+
+# The formatter leaves `self` alone.
+# Swift 6 concurrency needs an explicit `self` in some closure captures, and removing it
+# breaks the build. Inserting it everywhere adds noise instead. Do not remove this line.
+--disable redundantSelf
+
+# Mark every type regardless of size, so a file's shape reads from its outline.
+--marktypes always
+--markextensions always
+--extensionmark "MARK: - %t + %p"
+--structthreshold 0
+--enumthreshold 0
+--classthreshold 0
+
+# File header. The licence lives in LICENSE, not in every file.
+--dateformat iso
+--header "//\n//  {file}\n//  Cotejo\n//\n//  Created by Kyuchul Kim on {created}.\n//"
+
+--exclude .build,Build,.swiftpm
