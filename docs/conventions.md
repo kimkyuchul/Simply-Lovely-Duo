@@ -1,0 +1,149 @@
+---
+summary: "코드 스타일, 명명, 동시성. 각 규칙을 무엇이 자동으로 강제하는지."
+read_when:
+  - 코드를 쓸 때
+  - .swiftformat 을 바꿀 때
+  - 새 파일을 만들 때
+---
+
+# 컨벤션
+
+**문서에만 적힌 스타일 규칙은 지켜지지 않는다.** 아래 표의 "강제" 열이 비어 있으면 그
+규칙은 아직 희망이다.
+
+| 규칙 | 값 | 강제 |
+| --- | --- | --- |
+| 들여쓰기 | 2 spaces | `--indent 2` |
+| 줄 길이 | 120 | `--maxwidth 120` |
+| 개행 | LF | `--linebreaks lf` |
+| 파일 헤더 | 파일명, 프로젝트, 작성자, 생성일 | `--header` + `--dateformat iso` |
+| import 정렬 | 알파벳, `@testable`은 아래 | `--importgrouping testable-last` |
+| `MARK` | 타입 크기와 무관하게 전부 | `--marktypes always` |
+| 명시적 `self` | 포매터가 건드리지 않음 | `--disable redundantSelf` |
+| em dash | 쓰지 않음 | 없음. 글 쓸 때 지킨다 |
+
+전부 [`.swiftformat`](../.swiftformat)에 있다. `swiftformat .`이 고치고
+`swiftformat . --lint`가 검사한다.
+
+`--disable redundantSelf`는 양방향 방어다. Swift 6 동시성에서 클로저 캡처에 `self`가
+필요한 자리가 있고 포매터가 그걸 지우면 컴파일이 깨진다. 반대로 `--self insert`로 두면
+필요 없는 곳까지 `self.`가 붙어 소음이 된다. 제거 금지.
+
+파일 헤더는 이 모양이다. 라이선스 전문은 [LICENSE](../LICENSE)에만 두고 파일마다 복사하지
+않는다.
+
+```swift
+//
+//  Envelope.swift
+//  Cotejo
+//
+//  Created by Kyuchul Kim on 2026-10-01.
+//
+```
+
+## 언어
+
+코드, 주석, 커밋 메시지는 영어로 쓴다. 문서는 한국어로 쓴다.
+
+영문 문서는 공개 시점에 결정한다. **지금 `docs/en/`을 만들지 않는다.** 복사본은 썩고, 어느
+쪽이 진실인지 알 방법이 없어진다. 번역이 필요해지면 한국어를 원본으로 두고 어긋남을 검사가
+잡게 한다.
+
+## 주석
+
+애플 오픈소스 방식을 따른다. swift-nio, swift-argument-parser, swift-collections가 기준이다.
+
+**공개 선언에는 `///` 문서 주석을 붙인다.** 평서문 3인칭으로 쓴다. 명령형("Encode the
+value")이 아니라 서술형("Encodes the value", "A type that…")이다.
+
+```swift
+/// The wrapper every message travels in.
+///
+/// Every kind here is about the session in general. No feature gets its own kind: a
+/// feature is a named handler, and what it sends travels inside `invoke` and `result`.
+public struct Envelope: Hashable, Sendable, Codable { }
+```
+
+첫 문장은 한 줄 요약이고 마침표로 끝낸다. 빈 `///` 한 줄을 두고 상세를 잇는다. 요약만으로
+충분하면 거기서 끝낸다.
+
+`- Parameter`, `- Returns`, `- Throws`는 **자명하지 않을 때만** 쓴다. 이름이 이미 말하는
+것을 다시 쓰지 않는다.
+
+```swift
+/// Decides whether a hello can start a session.
+///
+/// - Returns: An ack that refuses rather than negotiates when the versions differ.
+public static func evaluate(_ hello: Hello) -> Ack { }
+```
+
+**일반 `//` 주석은 "왜"를 쓴다.** 코드가 무엇을 하는지는 코드가 말한다. 그리고 한 줄로
+끝낸다. 변경 이력이나 마이그레이션 경위는 서술하지 않는다. 그건 git이 안다.
+
+```swift
+// 나쁨: 디스크립터를 논블로킹으로 바꾼다
+// 좋음: accept가 블로킹되면 세션 하나가 다른 세션을 막는다
+```
+
+**`MARK: -`로 구역을 나눈다.** 포매터가 타입마다 자동으로 붙이고, 확장에는
+`MARK: - Type + Protocol` 형태로 붙는다. 직접 쓴 `MARK`는 유지된다.
+
+## 명명
+
+| 대상 | 규약 | 예 |
+| --- | --- | --- |
+| 확장 파일 | `Type+Concern.swift` | `Cotejo+Handlers.swift` |
+| 플랫폼 분기 파일 | `Type-platform.swift` | 쓰지 않는다. 1차는 iOS와 macOS가 코드를 공유하지 않는다 |
+| 테스트 | `FeatureTests.swift` | `HandshakeTests.swift` |
+| 불변식 테스트 | `*GuardTests.swift` | `BridgeGuardTests.swift` |
+| 생성 파일 | `*.generated.swift` | 1차에 없다 |
+
+역할 접미사는 어휘를 고정한다. `*Listener`, `*Connector`, `*Session`, `*Store`,
+`*Controller`. 같은 역할에 다른 접미사를 쓰지 않는다.
+
+## 동시성
+
+**`StrictConcurrency`를 모든 타겟에 켠다. 예외 없다.**
+
+```swift
+swiftSettings: [.enableUpcomingFeature("StrictConcurrency")]
+```
+
+그 결과로 소켓 레이어는 `@unchecked Sendable` + `NSLock`이 된다. `DispatchIO`와 BSD 소켓은
+actor로 감싸기 어렵고, 감싸도 이득이 없다. `@unchecked Sendable`을 쓸 때는 **무엇이 그
+안전을 보장하는지 한 줄로 적는다.**
+
+```swift
+/// Accessed only by callbacks on the stream's serial queue.
+private final class ReadBuffer: @unchecked Sendable { }
+```
+
+`actor`는 연결 센터처럼 상태가 많고 I/O가 아닌 곳에만 쓴다.
+
+## 테스트
+
+swift-testing을 쓴다. `XCTest`는 쓰지 않는다.
+
+```swift
+@Test("Hello 버전이 다르면 연결을 거절한다")
+func rejectsVersionMismatch() { }
+```
+
+테스트 이름은 **무엇이 깨졌는지 읽히게** 쓴다. 실패 메시지가 다음 사람에게 주는 유일한
+정보다.
+
+불변식 테스트와 동작 테스트를 접미사로 구분한다. `*GuardTests`는 구조가 깨졌을 때 실패하고,
+`*Tests`는 동작이 틀렸을 때 실패한다.
+
+## 플랫폼 분기
+
+**1차에는 `#if os(...)` 분기를 쓰지 않는다.**
+
+`CotejoModel`은 플랫폼을 모른다. `CotejoTransport`는 Darwin 소켓만 쓴다. `CotejoKit`은
+iOS, `CotejoHostService`는 macOS다. 분기 대신 **타겟을 나눈다.**
+
+`#if DEBUG`는 예외다. SDK 연동 지점에 쓴다.
+
+손으로 유지하는 플랫폼 가드는 수백 개가 되면 아무도 검증하지 못한다. Pulse의 `PulseUI`는
+`os()` 가드가 314개인데 그중에 `#if os(iOS) && os(macOS) || os(visionOS)` 가 섞여 있다.
+앞의 두 조건은 동시에 성립할 수 없다.
