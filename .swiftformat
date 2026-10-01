@@ -35,4 +35,4 @@
 --dateformat iso
 --header "//\n//  {file}\n//  Cotejo\n//\n//  Created by Kyuchul Kim on {created}.\n//"
 
---exclude .build,Build,.swiftpm
+--exclude .build,CotejoHost/.build,Build,.swiftpm

@@ -1,0 +1,77 @@
+name: CI
+
+# Private repo: Actions minutes are billed, and a macOS runner bills at ten times a Linux
+# one. So CI holds only the checks that are cheap and that a careful person still gets
+# wrong. Everything needing Xcode stays a local command; docs/harness.md says which.
+on:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: 규칙과 와이어
+    runs-on: ubuntu-latest
+    container: swift:6.4-noble
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: 와일드카드 bind 금지
+        run: |
+          ! grep -rn --include='*.swift' -E 'INADDR_ANY|sin_addr\.s_addr = 0' Sources CotejoHost Cotejo \
+            || { echo "::error::리스너는 INADDR_LOOPBACK 에만 bind 한다. 와일드카드면 같은 네트워크의 다른 기기가 디버그 포트에 닿는다."; exit 1; }
+
+      - name: Bonjour 와 WiFi 금지
+        run: |
+          ! grep -rn --include='*.swift' -E 'NWListener|NWBrowser|NetService|import Network' Sources CotejoHost Cotejo \
+            || { echo "::error::Bonjour 와 Network.framework 는 쓰지 않는다. 근거는 docs/기술스택/01-연결-방식.md 에."; exit 1; }
+
+      - name: XCTest 금지
+        run: |
+          ! grep -rn --include='*.swift' 'import XCTest' Sources Tests CotejoHost Cotejo \
+            || { echo "::error::테스트는 swift-testing 으로 쓴다. docs/conventions.md 참고."; exit 1; }
+
+      - name: 개인 식별자 금지
+        run: |
+          ! grep -rn 'DEVELOPMENT_TEAM' Cotejo.xcodeproj \
+            || { echo "::error::팀 ID 를 레포에 넣지 않는다. 박혀 있으면 clone 한 사람이 서명 설정부터 고쳐야 빌드된다. 서명은 ad-hoc 이다."; exit 1; }
+
+      - name: 루트 패키지 외부 의존성 금지
+        run: |
+          ! grep -n '\.package(url' Package.swift \
+            || { echo "::error::루트에 넣으면 SDK 를 쓰는 모든 앱이 resolve 한다. 외부 의존성의 기본 자리는 CotejoHost 다. docs/packages.md 참고."; exit 1; }
+
+      - name: 죽은 동시성 설정 금지
+        run: |
+          ! grep -rn 'enableUpcomingFeature("StrictConcurrency")' Package.swift CotejoHost/Package.swift \
+            || { echo "::error::swift-tools-version 6.0 이 이미 Swift 6 언어 모드를 켠다. 이 줄은 no-op 이다. docs/conventions.md 참고."; exit 1; }
+
+      # Resolving CotejoHost is what forbids a root -> CotejoHost dependency: SPM refuses
+      # the cycle. Resolution, not compilation, so it needs no Apple SDK.
+      - name: 패키지 경계
+        run: swift package --package-path CotejoHost resolve
+
+      # CotejoModel owns no platform. Running its tests on Linux proves that and runs the
+      # wire invariants in the same step.
+      - name: 와이어 불변식
+        run: swift test
+
+      # SwiftFormat autocorrects, so a Claude Code PostToolUse hook already formats on
+      # write. This is the backstop for an edit made outside that: a hook is bypassable,
+      # a required check is not. Last because it is the only step that reaches the
+      # network; a flake here must not hide a real failure above.
+      - name: 포맷
+        run: |
+          # The swift image carries the toolchain and little else.
+          apt-get update -qq && apt-get install -y -qq --no-install-recommends curl unzip
+          curl -fsSL -o /tmp/sf.zip https://github.com/nicklockwood/SwiftFormat/releases/download/${SWIFTFORMAT_VERSION}/swiftformat_linux.zip
+          unzip -qo /tmp/sf.zip -d /tmp/sf
+          chmod +x /tmp/sf/swiftformat_linux
+          /tmp/sf/swiftformat_linux . --lint
+        env:
+          # Pinned: a different version formats differently, and CI must agree with the
+          # formatter people run locally.
+          SWIFTFORMAT_VERSION: "0.55.6"

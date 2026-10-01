@@ -12,6 +12,7 @@ read_when:
 
 | 문서 | 읽어야 할 때 |
 | --- | --- |
+| [install.md](install.md) | Mac 앱을 처음 띄울 때. 빌드가 안 될 때 |
 | [architecture.md](architecture.md) | 시스템 전체 모양을 알아야 할 때. 무엇이 어디에 있는지 |
 | [packages.md](packages.md) | 모듈이나 타겟을 추가할 때. 의존성 방향이 헷갈릴 때 |
 | [connection.md](connection.md) | 연결 레이어를 구현하거나 고칠 때. 1차의 전부 |

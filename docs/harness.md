@@ -24,18 +24,66 @@ read_when:
 
 ## 지금 강제되는 것
 
-| 규칙 | 어디서 | 수단 |
-| --- | --- | --- |
-| 와이어 메시지는 다섯 개다 | `CotejoModelTests` / Wire protocol | 테스트 |
-| 프로토콜 버전은 하나이고 협상하지 않는다 | `CotejoModelTests` / Wire protocol | 테스트 |
-| 핸드셰이크는 버전과 신원을 검사한다 | `CotejoModelTests` / Handshake | 테스트 |
-| 페이로드가 왕복해도 보존된다 | `CotejoModelTests` / Envelope | 테스트 |
-| 들여쓰기, 줄 길이, import 순서, 파일 헤더 | `.swiftformat` | 포매터 |
+| 규칙 | 어디서 | 수단 | 누가 돌리나 |
+| --- | --- | --- | --- |
+| 루트 패키지는 `CotejoHost`를 참조하지 않는다 | `CotejoHost` resolve | resolution | CI |
+| 와이어 메시지는 다섯 개다 | `CotejoModelTests` / Wire protocol | 테스트 | CI |
+| 프로토콜 버전은 하나이고 협상하지 않는다 | `CotejoModelTests` / Wire protocol | 테스트 | CI |
+| 핸드셰이크는 버전과 신원을 검사한다 | `CotejoModelTests` / Handshake | 테스트 | CI |
+| 페이로드가 왕복해도 보존된다 | `CotejoModelTests` / Envelope | 테스트 | CI |
+| `CotejoModel`은 플랫폼을 모른다 | 같은 테스트가 Linux에서 돈다 | 컴파일 | CI |
+| 리스너를 와일드카드로 bind하지 않는다 | `ci.yml` | grep | CI |
+| Bonjour와 WiFi를 쓰지 않는다 | `ci.yml` | grep | CI |
+| `XCTest`를 쓰지 않는다 | `ci.yml` | grep | CI |
+| 팀 ID가 레포에 들어가지 않는다 | `ci.yml` | grep | CI |
+| 루트 패키지에 외부 의존성이 없다 | `ci.yml` | grep | CI |
+| 죽은 `StrictConcurrency` 설정을 복사하지 않는다 | `ci.yml` | grep | CI |
+| 들여쓰기, 줄 길이, import 순서, 파일 헤더 | `.swiftformat` | 포매터 | 훅 + CI |
+| Mac 앱이 빌드된다 | `xcodebuild -scheme Cotejo` | 빌드 | 사람 |
 
 ```bash
-swift test
+swift test                                    # CI 가 Linux 에서도 돌린다
+swift package --package-path CotejoHost resolve
 swiftformat . --lint
+xcodebuild -scheme Cotejo -configuration Debug build   # CI 에 없다
 ```
+
+## CI 는 싼 것만 돌린다
+
+[`.github/workflows/ci.yml`](../.github/workflows/ci.yml). **잡 하나, Linux 하나, 컨테이너는
+`swift:6.4-noble`.**
+
+프라이빗 레포라 Actions 분이 과금되고, **macOS 러너는 Linux의 열 배로 청구된다.** 그래서 CI에
+들어가는 기준은 "중요한가"가 아니라 **"싸고, 사람이 여전히 틀리는가"**다. Xcode가 필요한 것은
+전부 로컬 명령으로 남긴다. 위 표의 "누가 돌리나" 열이 그 선이다.
+
+그래서 **`xcodebuild`는 CI에 없다.** macOS 러너를 켜야 한다. PR 올리기 전에 손으로 돌린다.
+
+포매터는 Linux 바이너리가 있어서 들어간다. 버전을 `0.55.6`으로 **핀한다.** 버전이 다르면
+포맷 결과가 달라지고, 그러면 CI가 로컬과 다른 말을 한다.
+
+## 포매터는 CI보다 먼저 훅에서 걸린다
+
+`swiftformat`은 **자동 수정 도구**다. 자동으로 고쳐지는 것을 CI에서 "틀렸다"고 알리는 것은 한
+단계 늦다. 그래서 [`.claude/settings.json`](../.claude/settings.json)의 `PostToolUse` 훅이
+에이전트가 `.swift` 파일을 쓸 때마다 그 파일 하나에 `swiftformat`을 돌린다. 이 레포의 코드는
+대부분 에이전트가 쓰므로, 가장 이른 지점이 git이 아니라 여기다.
+
+git `pre-commit` 훅은 두지 않는다. clone마다 `git config core.hooksPath`를 손으로 해야 하고
+`--no-verify`로 우회된다. 훅이 못 잡는 경우(Xcode에서 직접 편집, 훅 우회)는 CI의 `포맷`
+단계가 받는다. **훅은 빠르고 우회 가능하고, CI는 느리고 우회 불가다.** 둘은 경쟁이 아니다.
+
+`swift test`를 **Linux에서** 돌리는 이유는 비용만이 아니다. `CotejoModel`이 UIKit이나 소켓을
+들이는 순간 컴파일이 멈춘다. 검사 하나가 와이어 불변식과 모듈 포터블성을 같이 본다.
+
+패키지 경계는 `resolve`로 본다. 컴파일이 아니라 resolution이라서 Apple SDK가 필요 없다.
+
+와일드카드 bind 검사는 **금지어를 찾는 쪽**이다. `INADDR_LOOPBACK`을 요구하지 않는다. 소켓
+코드가 아직 없어서 긍정 검사는 지금 무조건 실패한다. 리스너가 생기면 긍정 쪽으로 바꾼다.
+
+첫 실행에서 한 번 넘어졌다. `swift:6.4-noble`은 툴체인만 들고 있어서 `curl`도 `unzip`도
+없었다. 포맷 단계가 설치하고 쓴다. 그 단계를 **맨 뒤에 둔다.** 네트워크를 타는 유일한
+단계라서, 여기서 나는 실패가 위쪽의 진짜 실패를 가리면 안 된다.
 
 ## 아직 강제되지 않는 것
 
@@ -43,17 +91,19 @@ swiftformat . --lint
 
 | 규칙 | 언제 가능해지는가 | 수단 |
 | --- | --- | --- |
-| `CotejoModel`은 UI와 소켓을 모른다 | Linux에서 빌드되는 테스트 타겟을 추가하면 | 컴파일 |
-| `CotejoCore`는 소켓을 모른다 | `CotejoCore`가 생기면. 같은 타겟에 추가 | 컴파일 |
-| 루트 패키지는 `CotejoHost`를 참조하지 않는다 | `CotejoHost`가 생기면 | resolution |
+| `CotejoCore`는 소켓을 모른다 | `CotejoCore`가 생기면. Linux 잡에 추가 | 컴파일 |
 | 기능은 SDK 안에 없다 | `CotejoKit`이 생기면. 기본 핸들러가 0개인지 | 테스트 |
-| 리스너는 loopback만 bind한다 | 소켓 코드가 생기면. CI의 grep 단계 | CI |
-| Bonjour와 WiFi를 쓰지 않는다 | 같음 | CI |
 | SDK 호출은 Release에서 빠진다 | `ExampleApp`이 생기면 | 수동 |
+| 플러그인 프로토콜을 만들지 않는다 | 지금도 가능. 안 했다 | 미정 |
+| 라이브러리는 SPM, 앱 타겟만 xcodeproj | 지금도 가능. 안 했다 | grep |
+| 문서가 코드와 어긋나지 않는다 | 미정 | 없음 |
 
-마지막 두 줄은 한때 SDK 패키지의 테스트 타겟에 있었다. 레포 트리를 문자열로 읽는 테스트를
-SDK 패키지에 싣는 것은 범위를 벗어난 선택이었다. 소비자가 `swift test`를 돌릴 때 우리
-문서의 링크를 검사할 이유가 없다. CI가 생기면 거기로 간다.
+아래 세 줄은 **검사를 둘 자리가 없어서가 아니라 아직 안 써서** 비어 있다. 위쪽 세 줄과
+구분한다. 섞어두면 "아직 못 한다"와 "안 했다"가 같은 칸에 앉는다.
+
+마지막 줄이 가장 아프다. 이 표 자체에 검사가 없다. `CotejoHost`가 생긴 날 "루트 패키지는
+`CotejoHost`를 참조하지 않는다" 줄이 강제로 넘어갔는데, 표는 그대로였고 아무것도 실패하지
+않았다. 사람이 읽다가 알아챘다.
 
 ## 컴파일로 강제하는 것이 가장 세다
 
@@ -87,9 +137,12 @@ SDK 패키지에 싣는 것은 범위를 벗어난 선택이었다. 소비자가
 | 바꾼 것 | 돌릴 것 |
 | --- | --- |
 | Swift 소스 아무거나 | `swift test` 와 `swiftformat .` |
-| 패키지 구성 | `swift build` 와 `swift test` |
+| 패키지 구성 | `swift build` 와 `swift test`. 그리고 `CotejoHost` 쪽도 |
 | Mac 앱 UI | `xcodebuild -scheme Cotejo` |
 | 연결 레이어 | `swift test`. 그리고 ExampleApp과 실제 연결 |
+
+CI는 이 중 일부만 본다. 포매터와 Mac 앱 빌드는 **CI에 없으므로** 손으로 돌리지 않으면
+아무도 돌리지 않는다.
 
 빌드와 테스트는 자동 실행하지 않는다. 사용자가 직접 돌린다.
 

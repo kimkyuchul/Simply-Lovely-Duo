@@ -27,3 +27,7 @@ Icon
 xcuserdata/
 DerivedData/
 Build/
+
+### Agent skills
+# Vendored from the local Xcode install, not ours to redistribute.
+.claude/skills/

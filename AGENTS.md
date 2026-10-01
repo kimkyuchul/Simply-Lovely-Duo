@@ -15,20 +15,34 @@
 | 테스트 | `swift test` |
 | 포맷 | `swiftformat .` |
 | 포맷 검사 | `swiftformat . --lint` |
+| Mac 앱 빌드 | `xcodebuild -scheme Cotejo -configuration Debug build` |
 
 **빌드와 테스트는 자동으로 실행하지 않는다.** 사용자가 직접 돌린다.
+
+CI(`.github/workflows/ci.yml`)는 Linux 잡 하나뿐이다. 프라이빗 레포라 분이 과금되고 macOS
+러너는 열 배다. 그래서 **`xcodebuild`는 CI에 없다.** 안 돌리면 아무도 안 돌린다.
+
+포맷은 신경 쓰지 않아도 된다. `.swift` 파일을 쓸 때마다 `.claude/settings.json`의 훅이
+`swiftformat`을 돌린다. 무엇이 자동이고 무엇이 아닌지는 [docs/harness.md](docs/harness.md)의
+표에.
 
 ## Layout
 
 ```text
 Sources/CotejoModel        와이어 타입. 의존성 0
 Tests/CotejoModelTests     와이어 불변식과 핸드셰이크
+CotejoHost/                호스트 측 패키지. macOS만. 루트를 경로로 의존
+Cotejo.xcodeproj           앱 타겟만. 라이브러리는 전부 SPM
+Cotejo/                    SwiftUI Mac 앱. 윈도우 + 사이드바
 docs/                      구조와 결정. docs/README.md 가 인덱스
 .swiftformat               스타일 규칙의 진실
 ```
 
-아직 없는 것: `CotejoTransport`, `CotejoKit`, `CotejoViewTree`, `CotejoHost/`, `Cotejo/`
-(Mac 앱), `ExampleApp/`. 들어갈 자리는 [docs/packages.md](docs/packages.md)에 있다.
+아직 없는 것: `CotejoTransport`, `CotejoKit`, `CotejoViewTree`, `CotejoCore`,
+`ExampleApp/`. 들어갈 자리는 [docs/packages.md](docs/packages.md)에 있다.
+
+**Mac 앱에는 연결이 아직 없다.** `CotejoHostService`에 있는 것은 연결 목록
+(`ConnectionStore`)뿐이고, 사이드바는 항상 비어 있다. 그게 맞는 상태다.
 
 ## 틀리기 쉬운 규칙
 
@@ -93,6 +107,10 @@ docs/                      구조와 결정. docs/README.md 가 인덱스
 - **모듈이나 타겟을 추가할 때**: [docs/packages.md](docs/packages.md)
 - **연결 레이어를 구현하거나 고칠 때**: [docs/connection.md](docs/connection.md)
 - **코드를 넘기기 전에**: [docs/harness.md](docs/harness.md)
+- **Mac 앱을 빌드하거나 띄울 때**: [docs/install.md](docs/install.md)
 - **스타일, 주석, 명명, 동시성**: [docs/conventions.md](docs/conventions.md)
+- **SwiftUI 코드를 쓰거나 고칠 때**: `swiftui-specialist` 스킬. Apple이 쓴 최신 지침이고 모델이
+  학습한 것보다 우선한다. 레포에 커밋하지 않으므로 없으면 Xcode 설치본에서 복사한다
+  (`~/Downloads/xcode-27.1-skills/swiftui-specialist` → `.claude/skills/`)
 - **문서를 쓰거나 추가할 때**: [docs/README.md](docs/README.md)
 - **기술 선정 근거**: [docs/기술스택/](docs/기술스택/)
