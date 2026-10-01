@@ -25,6 +25,10 @@ read_when:
 전부 [`.swiftformat`](../.swiftformat)에 있다. `swiftformat .`이 고치고
 `swiftformat . --lint`가 검사한다.
 
+손으로 돌릴 일은 거의 없다. 에이전트가 `.swift` 파일을 쓸 때마다
+[`.claude/settings.json`](../.claude/settings.json)의 훅이 그 파일을 포맷하고, 빠져나간 것은
+CI의 `포맷` 단계가 잡는다. 자세한 것은 [harness.md](harness.md#포매터는-ci보다-먼저-훅에서-걸린다)에.
+
 `--disable redundantSelf`는 양방향 방어다. Swift 6 동시성에서 클로저 캡처에 `self`가
 필요한 자리가 있고 포매터가 그걸 지우면 컴파일이 깨진다. 반대로 `--self insert`로 두면
 필요 없는 곳까지 `self.`가 붙어 소음이 된다. 제거 금지.
@@ -103,11 +107,16 @@ public static func evaluate(_ hello: Hello) -> Ack { }
 
 ## 동시성
 
-**`StrictConcurrency`를 모든 타겟에 켠다. 예외 없다.**
+**모든 타겟이 strict concurrency 아래 있다. 그걸 켜는 것은 `// swift-tools-version: 6.0`
+한 줄이다.** 그 줄이 타겟을 Swift 6 언어 모드에 넣고, 거기서는 이미 완전히 켜져 있다.
 
-```swift
-swiftSettings: [.enableUpcomingFeature("StrictConcurrency")]
-```
+`swiftSettings: [.enableUpcomingFeature("StrictConcurrency")]`는 **쓰지 않는다.** 그건
+Swift 6 이전에 미리 켜보는 스위치라 지금은 아무것도 하지 않는다. 전역 `var`를 심고 그 줄이
+있을 때와 없을 때를 빌드하면 같은 에러가 난다. 새 타겟에 복사할 줄은 없다.
+
+Xcode 앱 타겟도 `SWIFT_VERSION = 6.0`으로 같은 자리에 선다. 다만
+`SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`와 `SWIFT_APPROACHABLE_CONCURRENCY = YES`가 켜져
+있어 **기본 격리가 SPM 타겟과 다르다.** UI 타겟에는 그게 맞는 기본값이므로 그대로 둔다.
 
 그 결과로 소켓 레이어는 `@unchecked Sendable` + `NSLock`이 된다. `DispatchIO`와 BSD 소켓은
 actor로 감싸기 어렵고, 감싸도 이득이 없다. `@unchecked Sendable`을 쓸 때는 **무엇이 그
