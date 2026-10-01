@@ -18,16 +18,23 @@ public actor ConnectionCenter {
   private let store: ConnectionStore
   private let port: UInt16
   private let interval: Duration
+  private let deadline: Duration
 
   private var task: Task<Void, Never>?
   private var session: MessageSession?
   private var connection: Connection?
   private var pending: [String: CheckedContinuation<InvokeResult, any Error>] = [:]
 
-  public init(store: ConnectionStore, port: UInt16 = 9989, interval: Duration = .seconds(2)) {
+  public init(
+    store: ConnectionStore,
+    port: UInt16 = 9989,
+    interval: Duration = .seconds(2),
+    deadline: Duration = .seconds(10)
+  ) {
     self.store = store
     self.port = port
     self.interval = interval
+    self.deadline = deadline
   }
 
   public func start() {
@@ -43,8 +50,14 @@ public actor ConnectionCenter {
 
   /// Calls a name on the connected app.
   ///
-  /// Fails at once when nothing is connected. Hanging on a timeout would read to a
-  /// person as a dead Mac app.
+  /// Every way this can fail ends in an error rather than a wait. Nothing connected
+  /// fails at once, a handler that never answers fails at the deadline, and a lost
+  /// connection fails the moment the read does. A call that hangs instead reads to a
+  /// person as a dead Mac app, which is the thing this is written to avoid.
+  ///
+  /// The deadline gives up on the call, not on the app. A slow handler is not a dead
+  /// app: dropping the session would take every other name down with it and make the
+  /// app vanish from the list and come back.
   public func invoke(_ name: String, input: JSONValue = .object([:])) async throws -> JSONValue {
     guard let session else {
       throw Failure(code: .disconnected, message: "No app is connected")
@@ -52,11 +65,27 @@ public actor ConnectionCenter {
     let requestID = UUID().uuidString
     try await session.send(Envelope(kind: .invoke, encoding: Invoke(requestID: requestID, name: name, input: input)))
 
+    let expiry = Task { [weak self] in
+      try await Task.sleep(for: self?.deadline ?? .seconds(10))
+      await self?.expire(requestID, name: name)
+    }
+    defer { expiry.cancel() }
+
     let result = try await withCheckedThrowingContinuation { continuation in
       pending[requestID] = continuation
     }
     if let failure = result.failure { throw failure }
     return result.output ?? .null
+  }
+
+  /// Gives up on one call that never came back.
+  ///
+  /// Dropping the entry first is what keeps a late answer from resuming a continuation
+  /// that has already been resumed.
+  private func expire(_ requestID: String, name: String) {
+    pending.removeValue(forKey: requestID)?.resume(
+      throwing: Failure(code: .timeout, message: "\(name) did not answer within \(deadline)")
+    )
   }
 
   /// Dials forever.

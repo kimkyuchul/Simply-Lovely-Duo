@@ -24,13 +24,19 @@ struct ConnectionTests {
   }
 
   private func connected(
+    deadline: Duration = .seconds(10)
   ) async throws -> (center: ConnectionCenter, store: ConnectionStore, port: UInt16) {
     Cotejo.stop()
     identifyTestBundle()
     try Cotejo.start(port: 0)
     let port = try #require(Cotejo.port)
     let store = await ConnectionStore()
-    let center = ConnectionCenter(store: store, port: port, interval: .milliseconds(100))
+    let center = ConnectionCenter(
+      store: store,
+      port: port,
+      interval: .milliseconds(100),
+      deadline: deadline
+    )
     await center.start()
     try await waitUntil { await !store.connections.isEmpty }
     return (center, store, port)
@@ -118,6 +124,62 @@ struct ConnectionTests {
     try await Task.sleep(for: .seconds(1))
     let connections = await store.connections
     #expect(connections.isEmpty)
+    await center.stop()
+  }
+
+  @Test("A handler that never answers gives up the call, not the app")
+  func givesUpOnASilentHandler() async throws {
+    Cotejo.handle("silent") { _ in
+      try await Task.sleep(for: .seconds(60))
+      return .null
+    }
+    Cotejo.handle("quick") { _ in .string("here") }
+    let (center, store, _) = try await connected(deadline: .milliseconds(300))
+    defer { Cotejo.stop() }
+    try await waitUntil { await store.connections.first?.names.contains("silent") == true }
+
+    let failure = await #expect(throws: Failure.self) {
+      try await center.invoke("silent")
+    }
+    #expect(failure?.code == .timeout)
+
+    // The app is still there, and every other name still answers. A slow handler is not
+    // a dead app, so the session outlives the call that gave up on it.
+    #expect(await store.connections.count == 1)
+    #expect(try await center.invoke("quick") == .string("here"))
+    await center.stop()
+  }
+
+  @Test("Concurrent calls come back to the caller that asked, intact")
+  func pairsConcurrentCallsByRequest() async throws {
+    // Slowest first on purpose. If answers were ordered by arrival rather than paired by
+    // requestID, this is the shape that would mismatch them.
+    for index in 0 ..< 8 {
+      Cotejo.handle("n\(index)") { _ in
+        try await Task.sleep(for: .milliseconds((8 - index) * 20))
+        return .string(String(repeating: "\(index)", count: 1000))
+      }
+    }
+    let (center, store, _) = try await connected()
+    defer { Cotejo.stop() }
+    try await waitUntil { await store.connections.first?.names.contains("n7") == true }
+
+    let answers = try await withThrowingTaskGroup(of: (Int, JSONValue).self) { group in
+      for index in 0 ..< 8 {
+        group.addTask { try await (index, center.invoke("n\(index)")) }
+      }
+      return try await group.reduce(into: [Int: JSONValue]()) { $0[$1.0] = $1.1 }
+    }
+
+    for index in 0 ..< 8 {
+      #expect(
+        answers[index] == .string(String(repeating: "\(index)", count: 1000)),
+        """
+        Answers are paired by requestID, never by the order they arrive. A payload that \
+        comes back under the wrong call means frames interleaved on the wire.
+        """
+      )
+    }
     await center.stop()
   }
 

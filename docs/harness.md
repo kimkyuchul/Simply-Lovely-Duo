@@ -41,6 +41,8 @@ read_when:
 | 들여쓰기, 줄 길이, import 순서, 파일 헤더 | `.swiftformat` | 포매터 | 훅 + CI |
 | 기능은 SDK 안에 없다 | `CotejoKitTests` / Bridge | 테스트 | CI |
 | 앱이 연결되고, 끊기고, 다시 붙는다 | `CotejoHostServiceTests` / Connection | 테스트 | 사람 |
+| 호출은 어떤 경우에도 매달리지 않는다 | 같음 | 테스트 | 사람 |
+| 느린 이름 하나가 다른 호출을 막지 않는다 | 같음 | 테스트 | 사람 |
 | Mac 앱과 ExampleApp이 빌드된다 | `xcodebuild` | 빌드 | 사람 |
 
 ```bash
