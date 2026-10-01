@@ -113,4 +113,5 @@ docs/                      구조와 결정. docs/README.md 가 인덱스
   학습한 것보다 우선한다. 레포에 커밋하지 않으므로 없으면 Xcode 설치본에서 복사한다
   (`~/Downloads/xcode-27.1-skills/swiftui-specialist` → `.claude/skills/`)
 - **문서를 쓰거나 추가할 때**: [docs/README.md](docs/README.md)
+- **전송 레이어를 구현할 때**: [docs/기술스택/02-소켓과-프레이밍.md](docs/기술스택/02-소켓과-프레이밍.md)
 - **기술 선정 근거**: [docs/기술스택/](docs/기술스택/)
