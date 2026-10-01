@@ -19,10 +19,15 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: 와일드카드 bind 금지
+      # Now that there is socket code, this asks for the right bind rather than banning
+      # the wrong one.
+      - name: 리스너는 loopback 에만 bind 한다
         run: |
-          ! grep -rn --include='*.swift' -E 'INADDR_ANY|sin_addr\.s_addr = 0' Sources CotejoHost Cotejo \
-            || { echo "::error::리스너는 INADDR_LOOPBACK 에만 bind 한다. 와일드카드면 같은 네트워크의 다른 기기가 디버그 포트에 닿는다."; exit 1; }
+          grep -q 'sin_addr.s_addr = INADDR_LOOPBACK.bigEndian' Sources/CotejoTransport/SocketListener.swift \
+            || { echo "::error::리스너는 INADDR_LOOPBACK 에만 bind 한다. SDK 는 남의 앱에 실려 배포되고, 와일드카드면 같은 네트워크의 다른 기기가 디버그 포트에 닿는다."; exit 1; }
+          count=$(grep -rn --include='*.swift' -c 'INADDR_ANY' Sources | awk -F: '{ total += $NF } END { print total + 0 }')
+          [ "$count" = "1" ] \
+            || { echo "::error::INADDR_ANY 는 딱 한 번, 포트를 이미 와일드카드로 쥔 리스너를 탐지하는 프로브에만 쓴다. 그 프로브는 listen 하지 않고 바로 닫는다. 지금 $count 곳이다."; exit 1; }
 
       - name: Bonjour 와 WiFi 금지
         run: |
@@ -54,10 +59,11 @@ jobs:
       - name: 패키지 경계
         run: swift package --package-path CotejoHost resolve
 
-      # CotejoModel owns no platform. Running its tests on Linux proves that and runs the
-      # wire invariants in the same step.
-      - name: 와이어 불변식
-        run: swift test
+      # CotejoModel owns no platform, and compiling it here is the proof. --target keeps
+      # CotejoTransport out of this job: it speaks Darwin sockets and has no business
+      # building on Linux. The tests themselves run in tests.yml on macOS.
+      - name: 모듈 포터블성
+        run: swift build --target CotejoModel
 
       # SwiftFormat autocorrects, so a Claude Code PostToolUse hook already formats on
       # write. This is the backstop for an edit made outside that: a hook is bypassable,

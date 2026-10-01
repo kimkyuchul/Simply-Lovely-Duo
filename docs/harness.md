@@ -31,21 +31,24 @@ read_when:
 | 프로토콜 버전은 하나이고 협상하지 않는다 | `CotejoModelTests` / Wire protocol | 테스트 | CI |
 | 핸드셰이크는 버전과 신원을 검사한다 | `CotejoModelTests` / Handshake | 테스트 | CI |
 | 페이로드가 왕복해도 보존된다 | `CotejoModelTests` / Envelope | 테스트 | CI |
-| `CotejoModel`은 플랫폼을 모른다 | 같은 테스트가 Linux에서 돈다 | 컴파일 | CI |
-| 리스너를 와일드카드로 bind하지 않는다 | `ci.yml` | grep | CI |
+| `CotejoModel`은 플랫폼을 모른다 | Linux 에서 `--target` 으로 컴파일 | 컴파일 | CI |
+| 리스너는 loopback에만 bind한다 | `ci.yml` | grep | CI |
 | Bonjour와 WiFi를 쓰지 않는다 | `ci.yml` | grep | CI |
 | `XCTest`를 쓰지 않는다 | `ci.yml` | grep | CI |
 | 팀 ID가 레포에 들어가지 않는다 | `ci.yml` | grep | CI |
 | 루트 패키지에 외부 의존성이 없다 | `ci.yml` | grep | CI |
 | 죽은 `StrictConcurrency` 설정을 복사하지 않는다 | `ci.yml` | grep | CI |
 | 들여쓰기, 줄 길이, import 순서, 파일 헤더 | `.swiftformat` | 포매터 | 훅 + CI |
-| Mac 앱이 빌드된다 | `xcodebuild -scheme Cotejo` | 빌드 | 사람 |
+| 기능은 SDK 안에 없다 | `CotejoKitTests` / Bridge | 테스트 | CI |
+| 앱이 연결되고, 끊기고, 다시 붙는다 | `CotejoHostServiceTests` / Connection | 테스트 | 사람 |
+| Mac 앱과 ExampleApp이 빌드된다 | `xcodebuild` | 빌드 | 사람 |
 
 ```bash
-swift test                                    # CI 가 Linux 에서도 돌린다
-swift package --package-path CotejoHost resolve
+swift test                                             # 와이어, 프레이밍, 루프백, 다리
+swift test --package-path CotejoHost                   # 실제 연결. CI 에 없다
 swiftformat . --lint
-xcodebuild -scheme Cotejo -configuration Debug build   # CI 에 없다
+xcodebuild -scheme Cotejo -configuration Debug build    # CI 에 없다
+xcodebuild -scheme ExampleApp -destination 'generic/platform=iOS Simulator' build
 ```
 
 ## CI 는 싼 것만 돌린다
@@ -78,8 +81,12 @@ git `pre-commit` 훅은 두지 않는다. clone마다 `git config core.hooksPath
 
 패키지 경계는 `resolve`로 본다. 컴파일이 아니라 resolution이라서 Apple SDK가 필요 없다.
 
-와일드카드 bind 검사는 **금지어를 찾는 쪽**이다. `INADDR_LOOPBACK`을 요구하지 않는다. 소켓
-코드가 아직 없어서 긍정 검사는 지금 무조건 실패한다. 리스너가 생기면 긍정 쪽으로 바꾼다.
+bind 검사는 이제 **긍정형**이다. 소켓 코드가 생겼으므로 금지어를 찾는 대신 올바른 bind를
+요구한다. `INADDR_ANY`는 정확히 한 번만 허용한다. 포트를 이미 와일드카드로 쥔 리스너를
+탐지하는 프로브인데, 그 프로브는 `listen`하지 않고 바로 닫는다.
+
+`CotejoHost`의 테스트는 CI에 없다. 실제 소켓을 열고 타이밍에 기대는 테스트라서, 러너에서
+불안정해지면 그 쪽을 고치는 게 아니라 검사를 지우는 압력이 생긴다. 손으로 돌린다.
 
 첫 실행에서 한 번 넘어졌다. `swift:6.4-noble`은 툴체인만 들고 있어서 `curl`도 `unzip`도
 없었다. 포맷 단계가 설치하고 쓴다. 그 단계를 **맨 뒤에 둔다.** 네트워크를 타는 유일한
@@ -92,8 +99,7 @@ git `pre-commit` 훅은 두지 않는다. clone마다 `git config core.hooksPath
 | 규칙 | 언제 가능해지는가 | 수단 |
 | --- | --- | --- |
 | `CotejoCore`는 소켓을 모른다 | `CotejoCore`가 생기면. Linux 잡에 추가 | 컴파일 |
-| 기능은 SDK 안에 없다 | `CotejoKit`이 생기면. 기본 핸들러가 0개인지 | 테스트 |
-| SDK 호출은 Release에서 빠진다 | `ExampleApp`이 생기면 | 수동 |
+| SDK 호출은 Release에서 빠진다 | 검사를 쓰면. `ExampleApp`은 생겼다 | 수동 |
 | 플러그인 프로토콜을 만들지 않는다 | 지금도 가능. 안 했다 | 미정 |
 | 라이브러리는 SPM, 앱 타겟만 xcodeproj | 지금도 가능. 안 했다 | grep |
 | 문서가 코드와 어긋나지 않는다 | 미정 | 없음 |
@@ -156,3 +162,6 @@ CI는 이 중 일부만 본다. 포매터와 Mac 앱 빌드는 **CI에 없으므
 - 예제 핸들러 호출에 응답이 돌아왔는지
 - 끊긴 상태의 호출이 매달리지 않고 즉시 실패했는지
 - (2차) 시뮬레이터가 아니라 실기기에서 USB로 연결했는지
+
+`lsof -nP -iTCP:9989`가 가장 빠른 증거다. LISTEN 한 줄은 SDK가 떴다는 뜻이고, ESTABLISHED
+두 줄은 붙었다는 뜻이다. 둘을 구분하면 "SDK가 안 떴다"와 "Mac이 못 찾는다"가 갈린다.

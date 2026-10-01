@@ -10,10 +10,14 @@ let package = Package(
   ],
   products: [
     // An app links one product. The modules inside it stay separate.
-    .library(name: "CotejoKit", targets: ["CotejoModel"]),
+    .library(name: "CotejoKit", targets: ["CotejoKit", "CotejoModel", "CotejoTransport"]),
   ],
   targets: [
     .target(name: "CotejoModel"),
+    .target(name: "CotejoTransport"),
+    .target(name: "CotejoKit", dependencies: ["CotejoModel", "CotejoTransport"]),
     .testTarget(name: "CotejoModelTests", dependencies: ["CotejoModel"]),
+    .testTarget(name: "CotejoTransportTests", dependencies: ["CotejoTransport"]),
+    .testTarget(name: "CotejoKitTests", dependencies: ["CotejoKit"]),
   ]
 )

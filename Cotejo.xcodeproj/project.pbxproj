@@ -8,16 +8,23 @@
 
 /* Begin PBXBuildFile section */
 		5AF42650306E3B4B0036F267 /* CotejoHostService in Frameworks */ = {isa = PBXBuildFile; productRef = 5AF42651306E3B4B0036F267 /* CotejoHostService */; };
+		5AF42709306E3B4B0036F267 /* CotejoKit in Frameworks */ = {isa = PBXBuildFile; productRef = 5AF4270A306E3B4B0036F267 /* CotejoKit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		5AF42608306E3B4A0036F267 /* Cotejo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Cotejo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5AF42701306E3B4B0036F267 /* ExampleApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ExampleApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		5AF4260A306E3B4A0036F267 /* Cotejo */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = Cotejo;
+			sourceTree = "<group>";
+		};
+		5AF42702306E3B4B0036F267 /* ExampleApp */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ExampleApp;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -29,6 +36,12 @@
 				5AF42650306E3B4B0036F267 /* CotejoHostService in Frameworks */,
 			);
 		};
+		5AF42704306E3B4B0036F267 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+				5AF42709306E3B4B0036F267 /* CotejoKit in Frameworks */,
+			);
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -36,6 +49,7 @@
 			isa = PBXGroup;
 			children = (
 				5AF4260A306E3B4A0036F267 /* Cotejo */,
+				5AF42702306E3B4B0036F267 /* ExampleApp */,
 				5AF42609306E3B4A0036F267 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -44,6 +58,7 @@
 			isa = PBXGroup;
 			children = (
 				5AF42608306E3B4A0036F267 /* Cotejo.app */,
+				5AF42701306E3B4B0036F267 /* ExampleApp.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -72,6 +87,27 @@
 			productReference = 5AF42608306E3B4A0036F267 /* Cotejo.app */;
 			productType = "com.apple.product-type.application";
 		};
+		5AF42700306E3B4B0036F267 /* ExampleApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5AF42706306E3B4B0036F267 /* Build configuration list for PBXNativeTarget "ExampleApp" */;
+			buildPhases = (
+				5AF42703306E3B4B0036F267 /* Sources */,
+				5AF42704306E3B4B0036F267 /* Frameworks */,
+				5AF42705306E3B4B0036F267 /* Resources */,
+			);
+			buildRules = (
+			);
+			fileSystemSynchronizedGroups = (
+				5AF42702306E3B4B0036F267 /* ExampleApp */,
+			);
+			name = ExampleApp;
+			packageProductDependencies = (
+				5AF4270A306E3B4B0036F267 /* CotejoKit */,
+			);
+			productName = ExampleApp;
+			productReference = 5AF42701306E3B4B0036F267 /* ExampleApp.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -83,6 +119,9 @@
 				LastUpgradeCheck = 2700;
 				TargetAttributes = {
 					5AF42607306E3B4A0036F267 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					5AF42700306E3B4B0036F267 = {
 						CreatedOnToolsVersion = 27.0;
 					};
 				};
@@ -105,6 +144,7 @@
 			projectRoot = "";
 			targets = (
 				5AF42607306E3B4A0036F267 /* Cotejo */,
+				5AF42700306E3B4B0036F267 /* ExampleApp */,
 			);
 		};
 /* End PBXProject section */
@@ -115,10 +155,20 @@
 			files = (
 			);
 		};
+		5AF42705306E3B4B0036F267 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		5AF42604306E3B4A0036F267 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		5AF42703306E3B4B0036F267 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			files = (
 			);
@@ -304,6 +354,60 @@
 			};
 			name = Release;
 		};
+		5AF42707306E3B4B0036F267 /* Debug configuration for PBXNativeTarget "ExampleApp" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.cotejo.ExampleApp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		5AF42708306E3B4B0036F267 /* Release configuration for PBXNativeTarget "ExampleApp" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.cotejo.ExampleApp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -323,6 +427,14 @@
 			);
 			defaultConfigurationName = Release;
 		};
+		5AF42706306E3B4B0036F267 /* Build configuration list for PBXNativeTarget "ExampleApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5AF42707306E3B4B0036F267 /* Debug configuration for PBXNativeTarget "ExampleApp" */,
+				5AF42708306E3B4B0036F267 /* Release configuration for PBXNativeTarget "ExampleApp" */,
+			);
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -336,6 +448,10 @@
 		5AF42651306E3B4B0036F267 /* CotejoHostService */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = CotejoHostService;
+		};
+		5AF4270A306E3B4B0036F267 /* CotejoKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CotejoKit;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
