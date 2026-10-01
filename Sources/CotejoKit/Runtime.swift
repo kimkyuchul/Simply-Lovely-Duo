@@ -91,8 +91,14 @@ final class Runtime: @unchecked Sendable {
         let envelope = try await session.receive(Envelope.self)
         guard envelope.kind == .invoke else { continue }
         let invoke = try envelope.decode(Invoke.self)
-        let result = await answer(invoke)
-        try await session.send(Envelope(kind: .result, encoding: result))
+        // Answered off the read loop. Awaiting the handler here would let one slow name
+        // hold up every other call on the session, which is the head of line blocking
+        // that pairing answers by requestID exists to avoid.
+        Task { [weak self] in
+          guard let self else { return }
+          let result = await answer(invoke)
+          try? await session.send(Envelope(kind: .result, encoding: result))
+        }
       }
     } catch {
       // A failed read is the only disconnect signal this transport has.
