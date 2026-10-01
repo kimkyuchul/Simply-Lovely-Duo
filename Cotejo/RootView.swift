@@ -45,7 +45,7 @@ struct RootView: View {
 
   @ViewBuilder private var detail: some View {
     if let connection = store.connections.first(where: { $0.id == selection }) {
-      ConnectionDetailView(hello: connection.hello)
+      ConnectionDetailView(connection: connection)
     } else {
       ContentUnavailableView("연결된 앱이 없습니다", systemImage: "rectangle.on.rectangle.slash")
     }

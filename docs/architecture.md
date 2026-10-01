@@ -34,8 +34,13 @@ public enum Cotejo {
     _ name: String,
     _ body: @escaping @Sendable (JSONValue) async throws -> JSONValue
   )
-  public static func start(port: UInt16 = 9989)
+  public static func start(port: UInt16 = 9989) throws
   public static func stop()
+
+  /// 실제로 bind된 포트. 듣고 있지 않으면 nil
+  public static var port: UInt16? { get }
+  /// 등록된 이름들. 이 SDK가 비어 있다는 것이 가장 중요한 불변식이라 공개한다
+  public static var registeredNames: [String] { get }
 }
 ```
 
@@ -47,7 +52,7 @@ import CotejoKit
 import CotejoViewTree          // 1차에 없다. 별도 제품이고 앱이 Debug에만 링크한다
 
 Cotejo.handle("screen.dump") { _ in try await ViewTree.dump() }
-Cotejo.start()
+try Cotejo.start()
 #endif
 ```
 

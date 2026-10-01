@@ -112,6 +112,9 @@ struct Hello: Codable, Sendable {
 
 길이 상한을 둔다. 잘못된 길이 프리픽스가 메모리를 무한히 할당하는 것을 막는다.
 
+프레이밍이 왜 필요한지, 어떤 소켓 API를 쓰는지는
+[기술스택/02-소켓과-프레이밍.md](기술스택/02-소켓과-프레이밍.md)에.
+
 ## 끊김을 어떻게 아는가
 
 loopback 경로에는 attach/detach 이벤트가 없다. **read 실패가 유일한 disconnect 신호다.**

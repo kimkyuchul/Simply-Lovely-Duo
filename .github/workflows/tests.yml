@@ -1,0 +1,27 @@
+name: Tests
+
+# Split from ci.yml because this is the only job that needs macOS, and a macOS runner
+# bills at ten times a Linux one. Gated on Swift changes so a docs PR never starts it.
+on:
+  pull_request:
+    paths:
+      - "**/*.swift"
+      - "**/Package.resolved"
+      - ".github/workflows/tests.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: 테스트
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+
+      # CotejoTransport opens real sockets here. The parts worth doubting are the ones a
+      # stub would paper over: short reads, refused dials, and who closes a descriptor.
+      - name: swift test
+        run: swift test

@@ -66,8 +66,7 @@ platforms: macOS 15
   CotejoCore         CotejoModel만            Figma, diff, 리포트        (2차)
 ```
 
-지금 `CotejoHostService`에 있는 것은 **연결 목록뿐이다.** 폴링과 세션 유지는 전송 레이어와
-함께 들어온다. `CotejoCore`는 아직 없다.
+`CotejoCore`는 아직 없다.
 
 `CotejoCore`가 `CotejoTransport`를 의존하지 않는 것이 이 패키지에서 가장 중요한 규칙이다.
 코어가 소켓을 모르면 소켓 없이 테스트된다.
@@ -128,6 +127,9 @@ Cotejo.xcodeproj
   ├── Cotejo        macOS 앱. CotejoHostService 제품을 링크
   └── ExampleApp    iOS 데모. CotejoKit 제품을 링크
 ```
+
+둘 다 **파일시스템 동기화 그룹**(`PBXFileSystemSynchronizedRootGroup`)을 쓴다. 소스를
+추가하거나 지워도 `.pbxproj`가 움직이지 않는다.
 
 SPM만으로 `.app`을 조립하는 방식도 있다. 하지만 **ExampleApp이 iOS 시뮬레이터에서 돌아야
 하므로 `.xcodeproj`는 어차피 하나 생긴다.** 그러면 Mac 앱만 스크립트로 빼는 것은 순손실이

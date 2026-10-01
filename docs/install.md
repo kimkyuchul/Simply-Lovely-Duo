@@ -42,17 +42,39 @@ xcodebuild -scheme Cotejo -configuration Debug build
 
 ## 띄우면 무엇이 보이는가
 
-창이 하나 열리고 사이드바가 비어 있다. "앱을 기다리는 중"이 보인다.
+창이 하나 열리고 사이드바가 비어 있다. "앱을 기다리는 중"이 보인다. **SDK를 심은 앱을
+실행하기 전까지는 그게 맞는 상태다.**
 
-**그게 맞는 상태다.** 연결 레이어가 아직 없다. 앱 선택 UI도 없고, 앞으로도 없다. 발견의
-단위는 "시뮬레이터"가 아니라 "리스너를 켠 앱"이어서, 연결되면 목록에 등장하는 것이 유일한
-등장 방법이다. 근거는 [connection.md](connection.md#mac이-앱을-찾는-방법)에.
+앱 선택 UI는 없고 앞으로도 없다. 발견의 단위는 "시뮬레이터"가 아니라 "리스너를 켠 앱"이라
+연결되는 것이 유일한 등장 방법이다. 근거는
+[connection.md](connection.md#mac이-앱을-찾는-방법)에.
+
+## 붙는지 확인하기
+
+`ExampleApp`이 레포에 들어 있다. 시뮬레이터에서 실행하면 Mac 앱 목록에 2초 안에 나타난다.
+
+```bash
+xcodebuild -scheme ExampleApp -configuration Debug -destination 'generic/platform=iOS Simulator' build
+```
+
+또는 Xcode에서 `ExampleApp` 스킴을 시뮬레이터에 ⌘R.
+
+안 보이면 소켓을 직접 본다. **이 한 줄이 "SDK가 안 떴다"와 "Mac이 못 찾는다"를 가른다.**
+
+```bash
+lsof -nP -iTCP:9989
+```
+
+| 보이는 것 | 뜻 |
+| --- | --- |
+| 아무것도 없음 | SDK가 시작되지 않았다. `Cotejo.start()`가 `#if DEBUG` 안에 있는지, Debug 구성인지 확인한다 |
+| `LISTEN` 한 줄만 | 앱은 떴고 Mac 앱이 안 붙었다. Mac 앱이 실행 중인지 본다 |
+| `ESTABLISHED` 두 줄 | 붙었다 |
 
 ## 아직 없는 것
 
 | 항목 | 어디로 가는가 |
 | --- | --- |
-| iOS 앱 연동 (`CotejoKit`) | 다음 작업. 연결과 함께 들어온다 |
-| 연결, 폴링, 핸드셰이크 | 같음. 설계는 [connection.md](connection.md)에 |
-| 포트 점유 확인 (`lsof -nP -iTCP:9989 -sTCP:LISTEN`) | 리스너가 생긴 뒤에 쓸 수 있다 |
+| 뷰 수집, Figma 조회, diff, 리포트 | `CotejoViewTree`와 `CotejoCore` |
+| 실기기 연결 (usbmuxd) | `CotejoTransport`에 추가 |
 | DMG, Homebrew, 공증, 자동 업데이트 | 릴리스 파이프라인이 생기면 |

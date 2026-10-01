@@ -30,7 +30,10 @@ CI(`.github/workflows/ci.yml`)는 Linux 잡 하나뿐이다. 프라이빗 레포
 
 ```text
 Sources/CotejoModel        와이어 타입. 의존성 0
-Tests/CotejoModelTests     와이어 불변식과 핸드셰이크
+Sources/CotejoTransport    소켓 I/O 와 길이 프레이밍. 의존성 0
+Sources/CotejoKit          SDK. 리스너, 핸드셰이크, 이름 라우팅
+ExampleApp/                연결 검증용 iOS 데모
+Tests/                     와이어 불변식, 프레이밍, 루프백, 다리 불변식
 CotejoHost/                호스트 측 패키지. macOS만. 루트를 경로로 의존
 Cotejo.xcodeproj           앱 타겟만. 라이브러리는 전부 SPM
 Cotejo/                    SwiftUI Mac 앱. 윈도우 + 사이드바
@@ -38,11 +41,11 @@ docs/                      구조와 결정. docs/README.md 가 인덱스
 .swiftformat               스타일 규칙의 진실
 ```
 
-아직 없는 것: `CotejoTransport`, `CotejoKit`, `CotejoViewTree`, `CotejoCore`,
-`ExampleApp/`. 들어갈 자리는 [docs/packages.md](docs/packages.md)에 있다.
+아직 없는 것: `CotejoViewTree`, `CotejoCore`, usbmuxd(실기기).
+들어갈 자리는 [docs/packages.md](docs/packages.md)에 있다.
 
-**Mac 앱에는 연결이 아직 없다.** `CotejoHostService`에 있는 것은 연결 목록
-(`ConnectionStore`)뿐이고, 사이드바는 항상 비어 있다. 그게 맞는 상태다.
+**연결은 동작한다. 기능은 0개다.** 시뮬레이터의 앱이 Mac 앱 목록에 등장하고 이름으로
+호출된다. 뷰 수집도 Figma 조회도 diff도 없다. 그게 결함이 아니라 현재 범위의 정의다.
 
 ## 틀리기 쉬운 규칙
 
@@ -113,4 +116,5 @@ docs/                      구조와 결정. docs/README.md 가 인덱스
   학습한 것보다 우선한다. 레포에 커밋하지 않으므로 없으면 Xcode 설치본에서 복사한다
   (`~/Downloads/xcode-27.1-skills/swiftui-specialist` → `.claude/skills/`)
 - **문서를 쓰거나 추가할 때**: [docs/README.md](docs/README.md)
+- **전송 레이어를 구현할 때**: [docs/기술스택/02-소켓과-프레이밍.md](docs/기술스택/02-소켓과-프레이밍.md)
 - **기술 선정 근거**: [docs/기술스택/](docs/기술스택/)

@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import CotejoHostService
 import CotejoModel
 import SwiftUI
 
@@ -14,7 +15,9 @@ import SwiftUI
 /// The view reads the wire values as they arrived. It does not reach for a device or a
 /// bundle of its own, because the host is not the side that knows them.
 struct ConnectionDetailView: View {
-  let hello: Hello
+  let connection: Connection
+
+  private var hello: Hello { connection.hello }
 
   var body: some View {
     Form {
@@ -31,6 +34,17 @@ struct ConnectionDetailView: View {
       Section {
         LabeledContent("SDK 버전", value: display(hello.sdkVersion))
         LabeledContent("프로토콜", value: String(hello.protocolVersion))
+      }
+      Section("이 앱이 답하는 이름") {
+        if connection.names.isEmpty {
+          Text("없음")
+            .foregroundStyle(.secondary)
+        } else {
+          ForEach(connection.names, id: \.self) { name in
+            Text(name)
+              .font(.system(.body, design: .monospaced))
+          }
+        }
       }
     }
     .formStyle(.grouped)
@@ -70,14 +84,17 @@ struct AppIcon: View {
 
 #Preview {
   ConnectionDetailView(
-    hello: Hello(
-      appBundleID: "com.example.demo",
-      appName: "Demo",
-      appVersion: "1.0",
-      deviceName: "iPhone 17 Pro",
-      osVersion: "26.0",
-      sdkVersion: "0.1.0",
-      simulatorID: "8A1F0C2E-0000-4000-8000-000000000000"
+    connection: Connection(
+      hello: Hello(
+        appBundleID: "com.example.demo",
+        appName: "Demo",
+        appVersion: "1.0",
+        deviceName: "iPhone 17 Pro",
+        osVersion: "26.0",
+        sdkVersion: "0.1.0",
+        simulatorID: "8A1F0C2E-0000-4000-8000-000000000000"
+      ),
+      names: ["screen.dump"]
     )
   )
 }

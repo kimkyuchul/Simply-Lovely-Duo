@@ -20,5 +20,6 @@ let package = Package(
       name: "CotejoHostService",
       dependencies: [.product(name: "CotejoKit", package: "Cotejo")]
     ),
+    .testTarget(name: "CotejoHostServiceTests", dependencies: ["CotejoHostService"]),
   ]
 )
