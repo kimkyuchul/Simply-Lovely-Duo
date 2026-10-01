@@ -31,7 +31,7 @@ SDK를 쓰는 앱의 `Package.resolved`가 그걸 받는다. 링크하지 않아
 ## 루트 패키지
 
 ```text
-platforms: iOS 16, macOS 14
+platforms: iOS 17, macOS 15
 
 제품
   CotejoKit       → CotejoKit, CotejoModel, CotejoTransport
@@ -55,7 +55,7 @@ API가 필요하다. 별도 제품이면 앱이 Release 구성에서 링크하�
 ## CotejoHost 패키지
 
 ```text
-platforms: macOS 14
+platforms: macOS 15
 의존: .package(name: "Cotejo", path: "..")
 
 제품
@@ -65,6 +65,9 @@ platforms: macOS 14
   CotejoHostService  CotejoKit 제품           폴링, 연결 목록, 세션 유지
   CotejoCore         CotejoModel만            Figma, diff, 리포트        (2차)
 ```
+
+지금 `CotejoHostService`에 있는 것은 **연결 목록뿐이다.** 폴링과 세션 유지는 전송 레이어와
+함께 들어온다. `CotejoCore`는 아직 없다.
 
 `CotejoCore`가 `CotejoTransport`를 의존하지 않는 것이 이 패키지에서 가장 중요한 규칙이다.
 코어가 소켓을 모르면 소켓 없이 테스트된다.
@@ -88,6 +91,28 @@ CotejoModel (0)        CotejoTransport (0)
 - `CotejoModel`에 UI 프레임워크 금지 → Linux 테스트 타겟이 컴파일되지 않으면 위반
 - `CotejoCore`에 소켓 금지 → 같은 방식
 - 루트가 `CotejoHost`를 참조 금지 → SPM resolution 실패
+
+## 플랫폼 최소 버전
+
+```text
+루트        iOS 17, macOS 15
+CotejoHost  macOS 15
+Cotejo 앱   macOS 15   (xcodeproj의 MACOSX_DEPLOYMENT_TARGET)
+```
+
+**두 숫자의 성격이 반대다.**
+
+**iOS는 낮을수록 좋다.** SDK가 남의 앱에 실려 나가므로 SDK의 최소 버전이 호스트 앱보다
+높으면 그 앱은 Cotejo를 링크할 수 없다. `CotejoKit`이 쓰는 것은 BSD 소켓과 Codable뿐이고
+Swift Concurrency는 훨씬 아래까지 back-deploy된다. 즉 **올리는 것은 기술적 요구가 아니라
+채택 범위를 좁히는 선택이다.** 내려야 할 앱이 나타나면 `Package.swift` 한 줄이다.
+
+**macOS는 우리가 쓰는 API가 요구하는 값으로 둔다.** 미래를 위해 올리지 않는다. 지금 요구가
+가장 높은 것은 `@Observable`과 `ContentUnavailableView`로 macOS 14인데, iOS 앱을 빌드할 수
+있는 Mac은 Xcode가 요구하는 바닥 때문에 사실상 15 이상이다. 15로 두면 15 전용 API를 쓸 때
+가드가 생기지 않는다.
+
+Mac 앱의 배포 타겟은 xcodeproj에 따로 있다. 패키지와 어긋나면 링크 경고가 난다.
 
 ## 외부 의존성은 0으로 시작한다
 
@@ -117,6 +142,14 @@ Tuist는 쓰지 않는다. 의존성이 하나 늘고, `tuist generate` 없이�
 
 **Mac 앱은 샌드박스를 끈다.** 2차에 `/var/run/usbmuxd`를 열어야 하고 샌드박스 안에서는
 불가능하다. 1차에 켜두면 그 사이에 쌓인 것들이 샌드박스를 전제하게 된다.
+
+**서명은 ad-hoc이고 팀 ID를 레포에 넣지 않는다.** `DEVELOPMENT_TEAM`이 박혀 있으면 clone한
+사람이 서명 설정부터 고쳐야 빌드된다. 샌드박스도 공증도 없으므로 `CODE_SIGN_IDENTITY = "-"`
+로 충분하다. 배포용 서명이 필요해지면 그때 릴리스 경로에만 붙인다.
+
+**앱 타겟에 테스트 타겟을 두지 않는다.** 로직은 SPM 패키지에 있고 거기서 swift-testing으로
+테스트한다. Xcode 템플릿이 만들어주는 `XCTest` UI 테스트 타겟은
+[conventions.md](conventions.md#테스트)의 규칙과 어긋나므로 지운다.
 
 ## 버전
 
