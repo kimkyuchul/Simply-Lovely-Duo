@@ -54,12 +54,19 @@ jobs:
       - name: 패키지 경계
         run: swift package --package-path CotejoHost resolve
 
+      # CotejoModel owns no platform. Running its tests on Linux proves that and runs the
+      # wire invariants in the same step.
+      - name: 와이어 불변식
+        run: swift test
+
       # SwiftFormat autocorrects, so a Claude Code PostToolUse hook already formats on
       # write. This is the backstop for an edit made outside that: a hook is bypassable,
-      # a required check is not. The Linux binary keeps it on the cheap runner.
+      # a required check is not. Last because it is the only step that reaches the
+      # network; a flake here must not hide a real failure above.
       - name: 포맷
         run: |
-          command -v unzip >/dev/null || { apt-get update -qq && apt-get install -y -qq unzip; }
+          # The swift image carries the toolchain and little else.
+          apt-get update -qq && apt-get install -y -qq --no-install-recommends curl unzip
           curl -fsSL -o /tmp/sf.zip https://github.com/nicklockwood/SwiftFormat/releases/download/${SWIFTFORMAT_VERSION}/swiftformat_linux.zip
           unzip -qo /tmp/sf.zip -d /tmp/sf
           chmod +x /tmp/sf/swiftformat_linux
@@ -68,8 +75,3 @@ jobs:
           # Pinned: a different version formats differently, and CI must agree with the
           # formatter people run locally.
           SWIFTFORMAT_VERSION: "0.55.6"
-
-      # CotejoModel owns no platform. Running its tests on Linux proves that and runs the
-      # wire invariants in the same step.
-      - name: 와이어 불변식
-        run: swift test
