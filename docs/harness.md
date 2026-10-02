@@ -31,7 +31,7 @@ read_when:
 | 프로토콜 버전은 하나이고 협상하지 않는다 | `CotejoModelTests` / Wire protocol | 테스트 | CI |
 | 핸드셰이크는 버전과 신원을 검사한다 | `CotejoModelTests` / Handshake | 테스트 | CI |
 | 페이로드가 왕복해도 보존된다 | `CotejoModelTests` / Envelope | 테스트 | CI |
-| `CotejoModel`은 플랫폼을 모른다 | Linux 에서 `--target` 으로 컴파일 | 컴파일 | CI |
+| `CotejoModel`은 플랫폼을 모른다 | Linux 에서 타입체크 | 컴파일 | CI |
 | 리스너는 loopback에만 bind한다 | `ci.yml` | grep | CI |
 | Bonjour와 WiFi를 쓰지 않는다 | `ci.yml` | grep | CI |
 | `XCTest`를 쓰지 않는다 | `ci.yml` | grep | CI |
@@ -90,9 +90,51 @@ bind 검사는 이제 **긍정형**이다. 소켓 코드가 생겼으므로 금�
 `CotejoHost`의 테스트는 CI에 없다. 실제 소켓을 열고 타이밍에 기대는 테스트라서, 러너에서
 불안정해지면 그 쪽을 고치는 게 아니라 검사를 지우는 압력이 생긴다. 손으로 돌린다.
 
-첫 실행에서 한 번 넘어졌다. `swift:6.4-noble`은 툴체인만 들고 있어서 `curl`도 `unzip`도
+첫 실행에서 한 번 넘어졌다. `swift:6.4.0-noble`은 툴체인만 들고 있어서 `curl`도 `unzip`도
 없었다. 포맷 단계가 설치하고 쓴다. 그 단계를 **맨 뒤에 둔다.** 네트워크를 타는 유일한
 단계라서, 여기서 나는 실패가 위쪽의 진짜 실패를 가리면 안 된다.
+
+## 검사가 달력에 기대면 안 된다
+
+포맷 검사가 **어제는 통과하고 오늘 실패했다.** 바뀐 것은 파일도 포매터 버전도 아니고 날짜
+하나였다.
+
+```text
+2026-10-01  CI  0/28 files require formatting
+2026-10-02  CI  26/28 files require formatting   (fileHeader)
+```
+
+`--header` 템플릿의 `{created}`가 파일의 생성 시각을 읽는데, CI 는 매번 새로 clone 하므로
+그게 **오늘**이 된다. 헤더에 박힌 날짜는 파일을 쓴 날이다. 즉 **파일을 쓴 그날에만 통과하는
+검사**였고, 그래서 로컬에서 통과하고 같은 날 CI 에서 통과하고 다음 날 전부 실패했다.
+
+헤더에서 날짜를 뺐다. 파일이 언제 쓰였는지는 git 이 알고, 그건 어느 기계에서도 같다.
+
+**검사의 결과가 언제 돌렸는지에 달려 있으면 그것은 검사가 아니다.** 그런 검사는 통과해도
+무엇이 참인지 말해주지 않고, 실패하면 사람이 코드를 의심한다.
+
+## 포터블성 검사는 빌드하지 않는다
+
+한 번 더 넘어졌는데 이번엔 우리 코드가 아니었다. SwiftPM의 새 빌드 엔진이 링커 정보를 찾다
+런타임 디맹글링에서 `SIGSEGV`로 죽었다.
+
+```text
+closure #1 in discoveredLinkerToolsInfo(_:_:at:)
+  at swift-build/Sources/SWBCore/SpecImplementations/Tools/LinkerTools.swift
+→ swift_getTypeByMangledName → Demangler → Signal 11
+```
+
+고친 방식은 재시도가 아니다. **이 검사에 빌드가 필요 없다는 것을 알아챘다.** 규칙은 import에
+관한 것이라 링크해도 더 증명되는 것이 없다. `swiftc -typecheck`로 바꾸니 20초가 0.5초가 되고,
+크래시가 났던 코드 경로를 아예 지나지 않는다. **검사를 지우지 않고 범위를 맞춘 것이다.**
+
+`--build-system native`로 피할 수도 있었지만 그건 deprecated다. 플레이크를 미래의 고장과
+맞바꾸는 셈이고, CI가 사람이 로컬에서 쓰는 엔진과 달라진다.
+
+백트레이서는 끄지 않는다. 20초를 먹고 로그를 더럽히지만, **원인을 찾아준 것이 그 스택이다.**
+
+이미지는 `swift:6.4.0-noble`로 패치까지 핀한다. 툴체인이 밑에서 움직이면 새 실패가 날 때마다
+무엇이 움직였는지부터 물어야 한다.
 
 ## 아직 강제되지 않는 것
 

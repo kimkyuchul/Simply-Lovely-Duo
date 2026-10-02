@@ -32,7 +32,11 @@
 --classthreshold 0
 
 # File header. The licence lives in LICENSE, not in every file.
---dateformat iso
---header "//\n//  {file}\n//  Cotejo\n//\n//  Created by Kyuchul Kim on {created}.\n//"
+#
+# No date. {created} reads the file's creation time, and a fresh clone sets that to the
+# clone. The header then matches only on the day a file was written, so the lint passed
+# locally, passed in CI the same day, and failed in CI the next. git records when a file
+# was written and no two machines disagree about it.
+--header "//\n//  {file}\n//  Cotejo\n//\n//  Created by Kyuchul Kim.\n//"
 
 --exclude .build,CotejoHost/.build,Build,.swiftpm

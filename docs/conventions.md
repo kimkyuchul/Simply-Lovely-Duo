@@ -16,7 +16,7 @@ read_when:
 | 들여쓰기 | 2 spaces | `--indent 2` |
 | 줄 길이 | 120 | `--maxwidth 120` |
 | 개행 | LF | `--linebreaks lf` |
-| 파일 헤더 | 파일명, 프로젝트, 작성자, 생성일 | `--header` + `--dateformat iso` |
+| 파일 헤더 | 파일명, 프로젝트, 작성자 | `--header` |
 | import 정렬 | 알파벳, `@testable`은 아래 | `--importgrouping testable-last` |
 | `MARK` | 타입 크기와 무관하게 전부 | `--marktypes always` |
 | 명시적 `self` | 포매터가 건드리지 않음 | `--disable redundantSelf` |
@@ -41,9 +41,14 @@ CI의 `포맷` 단계가 잡는다. 자세한 것은 [harness.md](harness.md#포
 //  Envelope.swift
 //  Cotejo
 //
-//  Created by Kyuchul Kim on 2026-10-01.
+//  Created by Kyuchul Kim.
 //
 ```
+
+**날짜를 넣지 않는다.** 포매터의 `{created}`는 파일의 생성 시각을 읽는데, clone 하면 그게
+clone 시각이 된다. 그러면 헤더는 파일을 쓴 그날에만 일치하고, 검사는 로컬에서 통과하고 같은
+날 CI 에서 통과하고 다음 날 CI 에서 실패한다. 파일이 언제 쓰였는지는 git 이 알고, 그건 어느
+기계에서도 같다.
 
 ## 언어
 
