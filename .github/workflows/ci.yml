@@ -15,7 +15,9 @@ jobs:
   check:
     name: 규칙과 와이어
     runs-on: ubuntu-latest
-    container: swift:6.4-noble
+    # Pinned to a patch, not a moving 6.4 tag. A toolchain that changes under us turns
+    # any new failure into a question about which thing moved.
+    container: swift:6.4.0-noble
     steps:
       - uses: actions/checkout@v5
 
@@ -59,11 +61,18 @@ jobs:
       - name: 패키지 경계
         run: swift package --package-path CotejoHost resolve
 
-      # CotejoModel owns no platform, and compiling it here is the proof. --target keeps
-      # CotejoTransport out of this job: it speaks Darwin sockets and has no business
-      # building on Linux. The tests themselves run in tests.yml on macOS.
+      # CotejoModel owns no platform, and type checking it on Linux is the proof: a
+      # UIKit or Darwin import stops being a module here.
+      #
+      # Deliberately not `swift build`. The rule is about imports, so linking proves
+      # nothing extra, and the build engine's linker discovery is where this job once
+      # crashed inside the toolchain. Half a second instead of twenty, and far fewer
+      # moving parts to flake.
+      #
+      # The glob holds because CotejoModel has no dependencies. If it ever gains one,
+      # this has to go back through the package.
       - name: 모듈 포터블성
-        run: swift build --target CotejoModel
+        run: swiftc -typecheck -swift-version 6 Sources/CotejoModel/*.swift
 
       # SwiftFormat autocorrects, so a Claude Code PostToolUse hook already formats on
       # write. This is the backstop for an edit made outside that: a hook is bypassable,
