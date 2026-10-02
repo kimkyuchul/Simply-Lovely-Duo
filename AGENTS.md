@@ -112,9 +112,8 @@ docs/                      구조와 결정. docs/README.md 가 인덱스
 - **코드를 넘기기 전에**: [docs/harness.md](docs/harness.md)
 - **Mac 앱을 빌드하거나 띄울 때**: [docs/install.md](docs/install.md)
 - **스타일, 주석, 명명, 동시성**: [docs/conventions.md](docs/conventions.md)
-- **SwiftUI 코드를 쓰거나 고칠 때**: `swiftui-specialist` 스킬. Apple이 쓴 최신 지침이고 모델이
-  학습한 것보다 우선한다. 레포에 커밋하지 않으므로 없으면 Xcode 설치본에서 복사한다
-  (`~/Downloads/xcode-27.1-skills/swiftui-specialist` → `.claude/skills/`)
+- **SwiftUI 코드를 쓰거나 고칠 때**: `.claude/skills/swiftui-specialist`. Apple이 쓴 지침이고
+  모델이 학습한 것보다 우선한다. 레포에 들어 있으므로 clone만 하면 쓸 수 있다
 - **문서를 쓰거나 추가할 때**: [docs/README.md](docs/README.md)
 - **전송 레이어를 구현할 때**: [docs/기술스택/02-소켓과-프레이밍.md](docs/기술스택/02-소켓과-프레이밍.md)
 - **기술 선정 근거**: [docs/기술스택/](docs/기술스택/)
