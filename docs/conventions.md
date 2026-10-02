@@ -149,6 +149,22 @@ func rejectsVersionMismatch() { }
 불변식 테스트와 동작 테스트를 접미사로 구분한다. `*GuardTests`는 구조가 깨졌을 때 실패하고,
 `*Tests`는 동작이 틀렸을 때 실패한다.
 
+**`#expect`의 메시지가 그 규칙의 유일한 설명이다.** 무엇이 틀렸는지와 왜 그게 규칙인지를
+같이 넣는다. 테스트가 깨졌을 때 다음 사람이 읽는 문장이 그것뿐이다.
+
+```swift
+#expect(
+  Envelope.Kind.allCases.count == 5,
+  """
+  A feature does not get its own wire message. Adding a sixth kind means a feature \
+  leaked into the protocol; it belongs in the name carried by `invoke` instead.
+  """
+)
+```
+
+이런 테스트는 드리프트 감시 장치이고 완전한 분석기가 아니다. 성실한 실수를 잡는 것이
+목적이다. 무엇이 실제로 강제되는지는 [harness.md](harness.md)에.
+
 ## 플랫폼 분기
 
 **1차에는 `#if os(...)` 분기를 쓰지 않는다.**
