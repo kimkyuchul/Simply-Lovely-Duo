@@ -2,7 +2,7 @@
 //  WireProtocolTests.swift
 //  Cotejo
 //
-//  Created by Kyuchul Kim on 2026-10-01.
+//  Created by Kyuchul Kim.
 //
 
 import Testing
