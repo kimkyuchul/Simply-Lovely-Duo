@@ -84,10 +84,10 @@ def main():
     version, err = xcode_version()
     if version is None:
         print(f"Xcode      ✗  {err}")
-        print("\n판정: 중단 — 툴체인이 응답하지 않습니다.", file=sys.stderr)
+        print("\n판정: 중단. 툴체인이 응답하지 않습니다.", file=sys.stderr)
         return 1
     if version < MIN_XCODE:
-        lines.append(f"Xcode      ✗  {version[0]}.{version[1]} — 27.1 이상이 필요합니다")
+        lines.append(f"Xcode      ✗  {version[0]}.{version[1]}  (27.1 이상이 필요합니다)")
         verdict = 1
     else:
         lines.append(f"Xcode      ✓  {version[0]}.{version[1]}")
@@ -108,14 +108,14 @@ def main():
     print("\n".join(lines))
     print()
     if verdict == 1:
-        print("판정: 중단 — Xcode 27.1 미만에서는 빌드해도 듀오용 바이너리가 아닙니다.")
+        print("판정: 중단. Xcode 27.1 미만에서는 빌드해도 듀오용 바이너리가 아닙니다.")
     elif verdict == 2:
-        print("판정: 4칸까지 — 자세 치수로 렌더해 볼 수는 있지만,")
+        print("판정: 4칸까지. 자세 치수로 렌더해 볼 수는 있지만,")
         print("      세로 바와 예약 영역은 못 봅니다. 보고서에 그렇게 적으세요.")
         print("      xcodebuild -downloadPlatform iOS 로 받되, 받은 뒤 다시 확인하세요:")
         print("      일반 런타임에는 Duo 가 없고 전용 런타임이 따로 옵니다.")
     else:
-        print("판정: 5칸까지 — 듀오 네 자세에서 실제로 확인할 수 있습니다.")
+        print("판정: 5칸까지. 듀오 네 자세에서 실제로 확인할 수 있습니다.")
         print("      simctl create 에는 위의 식별자를 그대로 쓰세요. 이름으로 고르면 틀립니다.")
     return verdict
 
