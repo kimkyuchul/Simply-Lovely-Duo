@@ -3,6 +3,9 @@
 
 Reads the toolchain only. Installs nothing, changes nothing.
 
+Also lists the Duo simulators that already exist, because creating one every run is how
+a Mac ends up with several devices of the same name.
+
 Exit codes
   0  rung 5 reachable   Xcode >= 27.1 and a runtime that can create an iPhone Duo
   2  rung 4 at best     Xcode >= 27.1, no Duo runtime: size can be rendered,
@@ -71,6 +74,33 @@ def duo_runtimes():
     return with_duo, without, None
 
 
+def duo_devices():
+    """Duo simulators that already exist, booted ones first.
+
+    Matched on the device type rather than the name, because names repeat. Which one to use
+    is not decided here: whether one is in use, or which the reader had in mind, is not in
+    this list.
+    """
+    out, err = run(["xcrun", "simctl", "list", "devices", "-j"])
+    if out is None:
+        return None, err
+    try:
+        data = json.loads(out)
+    except ValueError as exc:
+        return None, str(exc)
+
+    found = []
+    for devices in data.get("devices", {}).values():
+        for d in devices:
+            if "iPhone-Duo" not in d.get("deviceTypeIdentifier", ""):
+                continue
+            if not d.get("isAvailable", True):
+                continue
+            found.append((d.get("state", "?"), d.get("name", "?"), d.get("udid", "?")))
+    found.sort(key=lambda t: (t[0] != "Booted", t[1]))
+    return found, None
+
+
 def main():
     for arg in sys.argv[1:]:
         if arg in ("-h", "--help"):
@@ -105,6 +135,17 @@ def main():
         lines.append(f"듀오 런타임  ✗  iPhone Duo 를 만들 수 있는 런타임이 없습니다 (설치됨: {found})")
         verdict = max(verdict, 2)
 
+    devices, derr = duo_devices()
+    if devices:
+        for state, name, udid in devices:
+            mark = "✓" if state == "Booted" else "·"
+            lines.append(f"듀오 시뮬    {mark}  {name}  {state}")
+            lines.append(f"            {udid}")
+    elif devices is not None and verdict == 0:
+        lines.append("듀오 시뮬    ·  없습니다. 하나 만들어야 합니다")
+    elif derr:
+        lines.append(f"듀오 시뮬    ✗  {derr}")
+
     print("\n".join(lines))
     print()
     if verdict == 1:
@@ -116,7 +157,12 @@ def main():
         print("      일반 런타임에는 Duo 가 없고 전용 런타임이 따로 옵니다.")
     else:
         print("판정: 5칸까지. 듀오 네 자세에서 실제로 확인할 수 있습니다.")
-        print("      simctl create 에는 위의 식별자를 그대로 쓰세요. 이름으로 고르면 틀립니다.")
+        if devices:
+            print(f"      시뮬 {len(devices)} 대가 이미 있습니다. 하나를 고르세요.")
+            print("      새로 만드는 것은 하나도 없을 때뿐입니다.")
+        else:
+            print("      시뮬이 없습니다. simctl create 에는 위의 런타임 식별자를")
+            print("      그대로 쓰세요. 이름으로 고르면 틀립니다.")
     return verdict
 
 

@@ -63,13 +63,15 @@ Xcode 가 올라가면 갱신되는 쪽이 항상 맞다.
 xcrun agent skills export --output-dir <경로>
 ```
 
-## 시뮬레이터 만들기
+## 시뮬레이터는 고르는 것이 먼저다
+
+[../../docs/again.md](../../docs/again.md) 가 정한다. 스크립트가 있는 것과 상태를 출력하고,
+**어느 것을 쓸지는 그 목록을 보고 고른다.** 꺼져 있으면 부팅하고, 하나도 없을 때만 만든다.
 
 ```bash
 xcrun simctl create "Duo" \
   com.apple.CoreSimulator.SimDeviceType.iPhone-Duo \
-  <check_env 가 출력한 식별자>
-xcrun simctl boot <UDID>
+  <check_env 가 출력한 런타임 식별자>
 ```
 
 부팅 중 `Data Migration Failed` 가 보여도 쓸 수 있다.
