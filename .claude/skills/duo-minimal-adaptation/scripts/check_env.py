@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Report whether this Mac can adapt and verify a SwiftUI screen for iPhone Duo.
+"""Report whether this Mac can adapt and verify a screen for iPhone Duo.
 
 Reads the toolchain only. Installs nothing, changes nothing.
 
@@ -8,6 +8,8 @@ Exit codes
   2  rung 4 at best     Xcode >= 27.1, no Duo runtime: size can be rendered,
                         the vertical bar and reserved regions cannot
   1  stop               Xcode too old, or the toolchain did not answer
+
+Usage: check_env.py [-h]
 """
 import json
 import re
@@ -70,12 +72,19 @@ def duo_runtimes():
 
 
 def main():
+    for arg in sys.argv[1:]:
+        if arg in ("-h", "--help"):
+            print((__doc__ or "").strip())
+            return 0
+        print(f"error: unknown option: {arg}", file=sys.stderr)
+        return 2
+
     lines, verdict = [], 0
 
     version, err = xcode_version()
     if version is None:
         print(f"Xcode      ✗  {err}")
-        print("\n판정: 중단 — 툴체인이 응답하지 않습니다.")
+        print("\n판정: 중단 — 툴체인이 응답하지 않습니다.", file=sys.stderr)
         return 1
     if version < MIN_XCODE:
         lines.append(f"Xcode      ✗  {version[0]}.{version[1]} — 27.1 이상이 필요합니다")
