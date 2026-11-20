@@ -83,17 +83,21 @@ enum DuoSweep {
   ///
   /// Polls because the entry point that calls `startIfRequested` may run before the scene
   /// attaches, and that entry point differs from app to app.
-  static func liveScene(waitingUpTo seconds: Double = 10) async -> UIWindowScene? {
+  /// Falls back to a foreground-active scene because a window outside this process can hold
+  /// the key, and then none of this app's windows claim it. Waiting for a key window that
+  /// another process owns would time out with a live scene sitting right there.
+  static func liveScene(waitingUpTo seconds: Double = 10) async -> (scene: UIWindowScene, how: String)? {
+    func scenes() -> [UIWindowScene] {
+      UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+    }
     for _ in 0 ..< Int(seconds * 5) {
-      if let scene = UIApplication.shared.connectedScenes
-        .compactMap({ $0 as? UIWindowScene })
-        .flatMap(\.windows)
-        .first(where: { $0.isKeyWindow })?
-        .windowScene
-      {
-        return scene
+      if let scene = scenes().flatMap(\.windows).first(where: { $0.isKeyWindow })?.windowScene {
+        return (scene, "key window")
       }
       try? await Task.sleep(for: .milliseconds(200))
+    }
+    if let scene = scenes().first(where: { $0.activationState == .foregroundActive }) {
+      return (scene, "foreground scene, no key window")
     }
     return nil
   }
@@ -130,10 +134,11 @@ enum DuoSweep {
       note("no screens listed")
       return nil
     }
-    guard let scene = await liveScene() else {
+    guard let (scene, how) = await liveScene() else {
       note("no live window scene")
       return nil
     }
+    note("scene found by \(how)")
 
     // One window for the whole sweep; only its root view controller changes. A window per
     // screen would churn the scene for no gain.
@@ -161,6 +166,13 @@ enum DuoSweep {
         let views = window.rootViewController.map { viewCount($0.view) } ?? 0
         note("[\(pose)] \(screen.name) window=\(Int(size.width))x\(Int(size.height)) views=\(views)")
         note("  safeArea t=\(inset.top) l=\(inset.left) b=\(inset.bottom) r=\(inset.right)")
+
+        // Whatever the screen put over itself is in the image too, so the reader has to know
+        // it is there before reading a layout off the picture. Not dismissed: closing what the
+        // screen opened would change what the screen does.
+        if let over = window.rootViewController?.presentedViewController {
+          note("  covered by \(type(of: over))")
+        }
 
         if #available(iOS 27.1, *) {
           let edge = window.traitCollection.verticalBarEdge
