@@ -108,7 +108,7 @@ disable-model-invocation: true
 진행하지 않는다.
 
 ```
-고른 것: StatusKit (뷰 53), Account (뷰 31)
+고른 것: <이름> (뷰 N), <이름> (뷰 N)
 범위: 보고서만
 다음 단계는 아직 이 플러그인에 없습니다.
 ```

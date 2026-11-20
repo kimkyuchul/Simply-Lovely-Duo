@@ -93,17 +93,17 @@ python3 scripts/collect_facts.py <레포 경로>
 첫 줄에 요약, 그다음 호스트마다 표 하나.
 
 ```markdown
-**폴더 10 · 뷰 57 · 호스트 1**
+**<단위> <N> · 뷰 <N> · 호스트 <N>**
 
-### 호스트 1. Makgulli
+### 호스트 1. <앱 이름>
 
-| 폴더 | 뷰 | 경로 |
+| <단위> | 뷰 | 경로 |
 | --- | --- | --- |
-| Common/UIComponent | 18 | `Makgulli/Common/UIComponent` |
-| LocationDetail | 8 | `Makgulli/Presentation/LocationDetail` |
-| **합계** | **57** | |
+| <이름> | <N> | `<경로>` |
+| <이름> | <N> | `<경로>` |
+| **합계** | **<N>** | |
 
-호스트 하나로 전부 덮는다.
+<호스트가 하나면 그렇게 한 줄.>
 ```
 
 **첫 줄과 열 제목의 단위를 맞춘다.** 모듈이 없는 프로젝트에 `모듈 10` 이라고 쓰면 거짓이다.
