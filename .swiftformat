@@ -39,4 +39,6 @@
 # was written and no two machines disagree about it.
 --header "//\n//  {file}\n//  Cotejo\n//\n//  Created by Kyuchul Kim.\n//"
 
---exclude .build,CotejoHost/.build,Build,.swiftpm
+# Plugin reference sources are copied into other people's apps, so this repo's header and
+# style must not be stamped on them.
+--exclude .build,CotejoHost/.build,Build,.swiftpm,duo/skills/duo-stage/references
