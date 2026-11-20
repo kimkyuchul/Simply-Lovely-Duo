@@ -91,21 +91,29 @@ def main(argv):
         print(f"the app reported no pose. check {sweep}")
         return 1
 
-    display = poses[0].split("-")[0]
+    label = "-".join(poses[0].split("-")[::2]) if "-folded" in poses[0] else poses[0].split("-")[0]
     out_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(sweep, out_dir / f"sweep-{display}.txt")
 
-    pulled = []
-    for pose in poses:
-        for png in sorted(documents.glob(f"{pose}-*.png")):
-            shutil.copy2(png, out_dir / png.name)
-            pulled.append(png.name)
+    pulled, collided = [], []
+    for name, src in [(f"sweep-{label}.txt", sweep)] + [
+        (png.name, png) for pose in poses for png in sorted(documents.glob(f"{pose}-*.png"))
+    ]:
+        target = out_dir / name
+        # A name that is already here came from an earlier run, which means two runs saw the
+        # same pose. Overwriting would leave the right number of files and the wrong poses.
+        if target.exists():
+            collided.append(name)
+        shutil.copy2(src, target)
+        if name.endswith(".png"):
+            pulled.append(name)
 
     print(f"display {display}, poses {', '.join(poses)}")
     for line in text.splitlines():
         if line.startswith("[") or line.startswith("skipped"):
             print(f"  {line}")
     print(f"pulled {len(pulled)} png into {out_dir}")
+    if collided:
+        print(f"overwrote {len(collided)} from an earlier run: the device did not move")
     return 0 if pulled else 1
 
 
