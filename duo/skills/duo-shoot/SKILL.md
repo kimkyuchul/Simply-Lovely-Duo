@@ -175,11 +175,16 @@ alert action=dismiss   → 거절 쪽을 누른다
 사진 수십 장을 경로로 넘기면 아무도 안 연다. 한 장으로 묶는다.
 
 ```bash
-python3 scripts/make_report.py .duo/shots
+python3 scripts/make_report.py .duo/shots \
+  --env "<duo-check 가 출력한 Xcode 버전 · 런타임 · 시뮬 이름>"
 open .duo/report.html
 ```
 
 이미 쓰여 있는 것만 읽어 합친다. **새로 모으지도 판정하지도 않는다.**
+
+**환경은 넘겨 줘야 적힌다.** 스크립트가 지금 머신을 읽지 않는 것은 일부러다. 몇 주 뒤에
+보고서를 다시 만들면 **그때의 툴체인이 지난주 사진에 붙는다.** 아는 쪽이 적어야 맞고,
+1 에서 duo-check 가 이미 출력했다. 안 넘기면 그 줄이 빈 채로 나간다.
 
 | 무엇이 | 어디서 |
 | --- | --- |

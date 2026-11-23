@@ -76,12 +76,6 @@ xcrun simctl create "Duo" \
 
 부팅 중 `Data Migration Failed` 가 보여도 쓸 수 있다.
 
-디스플레이가 둘이라 스크린샷에 대상을 지정해야 한다. 꺼진 쪽을 찍으면 **새까만 PNG** 가 나온다.
-
-```bash
-xcrun simctl io <UDID> enumerate | awk '/UUID:/{u=$2} /Display class: 0/{print u}'
-```
-
 ## 돌려줄 것
 
 - Xcode 버전과 듀오 런타임 유무
