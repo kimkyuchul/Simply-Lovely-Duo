@@ -238,6 +238,14 @@ GLOSS = {
     "Partially folded": ("half folded, inner panel", "반쯤 접은 안쪽 화면"),
     "Fully open": ("flat open, inner panel", "활짝 편 안쪽 화면"),
 }
+# Every pose the device has: two panels, and the inner one flat or half folded, each way up.
+# Hard-coded because it is the hinge, not anything about an app. A run that reached three of
+# these examined three of these, and the page has to say so.
+ALL_POSES = [
+    (state, turn)
+    for state in ("Outer display", "Fully open", "Partially folded")
+    for turn in ("Portrait", "Landscape")
+]
 
 
 def art(state):
@@ -318,6 +326,22 @@ def summary(screens, groups, images):
         f'<td class="num">{v["shots"]}</td></tr>'
         for pose, v in sorted(seen.items(), key=lambda kv: (area(kv[1]), kv[0]))
     )
+    # What the device can show, so the page can name what is absent. A pose that was never
+    # reached leaves no trace in the shots, and a report that only lists what it has lets a
+    # whole fold go unexamined without anyone noticing.
+    missing = [p for p in ALL_POSES if p not in {label(pose) for pose in seen}]
+    gap = (
+        f"<tr class='gap'><th scope='row' colspan='5'>{t('Not shot', '안 찍힌 자세')}</th>"
+        f"<td class='num'>{len(missing)}</td></tr>"
+        + "".join(
+            f"<tr class='gap'><td class='art'>{art(state)}</td><td>{e(state)}</td>"
+            f"<td class='gloss'>{t(*GLOSS.get(state, ('', '')))}</td><td>{e(turn)}</td>"
+            f"<td class='num'></td><td class='num'>0</td></tr>"
+            for state, turn in missing
+        )
+        if missing
+        else ""
+    )
     named = sorted(g for g in groups if g)
     where = "".join(
         f"<tr><th scope='row' colspan='5'>{e(g)}</th>"
@@ -331,7 +355,7 @@ def summary(screens, groups, images):
         f"<th>{t('Orientation', '방향')}</th>"
         f"<th class='num'>{t('Window', '창')}</th>"
         f"<th class='num'>{t('Shots', '사진')}</th></tr></thead>"
-        f"<tbody>{poses}</tbody>"
+        f"<tbody>{poses}{gap}</tbody>"
         f"<tfoot><tr><th scope='row' colspan='5'>"
         f"{t(f'{len(screens)} screens', f'화면 {len(screens)}')}</th>"
         f"<td class='num'>{t(str(images), f'{images}장')}</td></tr>{where}</tfoot>"
@@ -379,7 +403,7 @@ def tally(found, rows):
     )
 
 
-def row_html(name, poses, row, found, src_of):
+def row_html(name, poses, row, found, src_of, every=None):
     """One screen, one row: every pose laid out at true relative scale and aligned along a
     common bottom edge. A contact sheet, because the job is picking the bad frame out of a
     set, and anything that shows one pose at a time hides the comparison that does it."""
@@ -413,6 +437,13 @@ def row_html(name, poses, row, found, src_of):
     # Only the ones no shot claimed. Left here they would be said twice; dropped they would
     # be lost, and a finding whose pose was mistyped is exactly the one worth seeing.
     why = f"<ul class='why'>{''.join(note_html(i) for i in loose)}</ul>" if loose else ""
+
+    # A pose this screen never reported, drawn as an empty frame at the size the others had.
+    # Dropping it would close the gap up and the row would read as a complete set, which is
+    # the one reading that must not happen: a missing shot is not a passing one.
+    poses = dict(poses)
+    for pose, window in (every or {}).items():
+        poses.setdefault(pose, {"pose": pose, "window": window})
 
     longest = max((max(size_of(f)) for f in poses.values()), default=0)
     scale = BOX / longest if longest else 1
@@ -455,6 +486,9 @@ def row_html(name, poses, row, found, src_of):
             f'<figure class="cell{hit}" style="width:{max(w, 112)}px">{shot}'
             f'<div class="meta">'
             f'<figcaption><b>{e(state)}</b><span>{e(turn)}</span></figcaption>'
+            # An empty frame reads as a blank screen unless it says otherwise, and a blank
+            # screen is a finding while a missing shot is an unanswered question.
+            + ("" if src else f"<p class='absent'>{t('Not shot', '안 찍힘')}</p>")
             + (f"<ul class='why'>{said}</ul>" if said else "")
             + f"{bar}"
             f'<button type="button" class="copy" data-copy="{e(copy_block(name, pose, f, row))}"'
@@ -521,6 +555,12 @@ def main(argv):
         groups.setdefault(group_of(rows.get(name, {})), []).append(name)
 
     poses = sorted({p for v in screens.values() for p in v})
+    # The window each pose reported, from whichever screen reached it, so a screen that
+    # missed that pose can still be given an empty frame of the right size.
+    windows = {}
+    for per_pose in screens.values():
+        for pose, f in per_pose.items():
+            windows.setdefault(pose, f.get("window", ""))
     cache = {}
     with tempfile.TemporaryDirectory() as tmp:
         scratch = Path(tmp)
@@ -535,7 +575,7 @@ def main(argv):
         body = []
         for group in sorted(groups, key=lambda g: (g == "", g)):
             made = "".join(
-                row_html(n, screens[n], rows.get(n, {}), found.get(n, []), src_of)
+                row_html(n, screens[n], rows.get(n, {}), found.get(n, []), src_of, windows)
                 for n in sorted(groups[group], key=lambda n: (rank_of(rows.get(n, {})), n))
             )
             label = f"<h2>{html.escape(group)}</h2>" if group else ""
