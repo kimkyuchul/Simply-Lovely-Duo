@@ -281,7 +281,7 @@ def copy_block(name, pose, f, row):
         if value:
             out.append(f"{word}  {value}")
     measured = [f"창 {f.get('window', '?')}"]
-    for word, key in (("views", "views"), ("root", "root"), ("bar", "verticalBarEdge")):
+    for word, key in (("views", "views"), ("root", "root"), ("바가 설 변", "verticalBarEdge")):
         if f.get(key):
             measured.append(f"{word} {f[key]}")
     out.append("  ".join(measured))
