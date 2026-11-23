@@ -6,6 +6,8 @@ function setLang(code) {
   document.querySelectorAll('.lang button').forEach(b => {
     b.setAttribute('aria-pressed', String(b.dataset.lang === code));
   });
+  const all = document.querySelector('#pick option[data-en]');
+  if (all) all.textContent = code === 'ko' ? all.dataset.ko : all.dataset.en;
 }
 document.querySelector('.lang').addEventListener('click', e => {
   const b = e.target.closest('button');
@@ -54,6 +56,8 @@ function show(i) {
       .filter(Boolean)
       .join('   ');
 }
+
+document.querySelector('.print').addEventListener('click', () => window.print());
 
 document.addEventListener('click', e => {
   const shot = e.target.closest('.shot');

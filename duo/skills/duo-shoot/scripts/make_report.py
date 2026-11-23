@@ -221,10 +221,12 @@ def picker(groups):
     if len(named) < 2:
         return ""
     options = "".join(f"<option value='{html.escape(g)}'>{html.escape(g)}</option>" for g in named)
+    # An <option> renders as plain text, so the pair of spans that works everywhere else
+    # would print both languages here. Its label is set from script instead.
     return (
         "<p class='find'><select id='pick'>"
-        f"<option value=''>{t('All', '전체')}</option>{options}"
-        "</select></p>"
+        f"<option value='' data-en='All screens' data-ko='전체'>All screens</option>"
+        f"{options}</select></p>"
     )
 
 
@@ -268,6 +270,14 @@ def summary(screens, groups, images):
         f"<td class='num'>{t(str(images), f'{images}장')}</td></tr>{where}</tfoot>"
         "</table></div>"
     )
+
+
+def tail(path, keep=1):
+    """Just the file. The module is already the section heading, and the whole path is one
+    hover or one copy away, so printing it under every name cost three lines and said little
+    that the name above it had not."""
+    parts = path.split("/")
+    return "/".join(parts[-keep:]) if len(parts) > keep else path
 
 
 def row_html(name, poses, row, src_of):
@@ -324,7 +334,7 @@ def row_html(name, poses, row, src_of):
     return (
         f'<div class="row" data-name="{e(name.lower())}">'
         f'<div class="who"><h3>{e(name)}</h3>'
-        + (f'<p class="path" title="{e(path)}">{e(path)}</p>' if path else "")
+        + (f'<p class="path" title="{e(path)}">{e(tail(path))}</p>' if path else "")
         + (f'<p class="flag">{e(status)}</p>' if warn else "")
         + f'</div><div class="strip">{"".join(frames)}</div></div>'
     )
@@ -388,7 +398,8 @@ def main(argv):
                 row_html(n, screens[n], rows.get(n, {}), src_of) for n in sorted(groups[group])
             )
             label = f"<h2>{html.escape(group)}</h2>" if group else ""
-            body.append(f"<section>{label}{made}</section>")
+            tag = html.escape(group, quote=True)
+            body.append(f"<section data-group='{tag}'>{label}{made}</section>")
 
     images = sum(1 for v in screens.values() for f in v.values() if f.get("image"))
     where_html = f"<p class='where'>{html.escape(env)}</p>" if env else ""
@@ -400,6 +411,7 @@ def main(argv):
         "<div class='masthead'><div class='lang'>"
         "<button type='button' data-lang='en' aria-pressed='true'>EN</button>"
         "<button type='button' data-lang='ko' aria-pressed='false'>한국어</button></div>"
+        f"<button type='button' class='print'>{t('Print', '인쇄')}</button>"
         f"<h1>{html.escape(title)} {t('Duo report', '듀오 보고서')}</h1>"
         f"<p class='count'>{when}</p>"
         f"{where_html}"
