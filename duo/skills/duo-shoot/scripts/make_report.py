@@ -76,6 +76,15 @@ def read_table(path):
         if header is None:
             header = cells
             continue
+        # A row with the wrong number of cells silently shifts every value one column left
+        # and the page then states something nobody wrote. Said out loud instead: these
+        # files are edited by hand and one stray pipe is easy to make and hard to see.
+        if len(cells) != len(header):
+            print(
+                f"{path.name}: {cells[0] if cells else '?'} 줄의 칸이 {len(cells)}개, "
+                f"머리글은 {len(header)}개. 맞춰야 값이 제자리에 들어간다",
+                file=sys.stderr,
+            )
         out.append(dict(zip(header, cells)))
     return out
 
@@ -148,8 +157,12 @@ def aimed(found):
     file. Without this the reader has five shots and a sentence about one of them."""
     out = []
     for row in found:
-        cell = (row.get("자세") or "").strip().strip("`")
-        out += [set(p.strip().lower().split("-")) for p in cell.split(",") if p.strip()]
+        # Stripped per name, not once over the cell: a list reads `a`, `b` and quoting only
+        # the ends would leave a backtick inside every name but the first.
+        for part in (row.get("자세") or "").split(","):
+            name = part.strip().strip("`").strip().lower()
+            if name:
+                out.append(set(name.split("-")))
     return out
 
 
