@@ -260,10 +260,10 @@ def label(pose):
     Outer display, Fully open, Partially folded. The sweep's name is built for filenames and
     stays the evidence; squashed into a caption it reads as a run-on.
 
-    Which edge the bars took is not in the caption. Apple calls them vertical controls, not a
-    tab bar: on this device the navigation bar, toolbar and tab bar stand together along one
-    side, and a screen with no tab bar still gets them. It is a side, so it sits under the
-    shot where there is room to name one."""
+    The bar edge is not in the caption. It names the side the system would use, which it
+    reports whether or not a bar is actually standing there, so a screen whose own bar never
+    joined still reads Trailing. Said as the edge and not as the bars, because the second
+    reading would turn an empty strip into a bar that is present."""
     parts = pose.split("-")
     if "folded" in parts:
         state = "Partially folded"
@@ -465,13 +465,13 @@ def row_html(name, poses, row, found, src_of, every=None):
         # Only what the picture cannot say. The view count and whatever was presented over
         # the screen are both visible in the shot itself; the window size is not, because
         # these are drawn to scale against each other rather than at life size, and neither
-        # is the edge the bars took, least of all when they took none.
+        # is the edge a bar would stand on, least of all when none is standing.
         facts = "".join(
             f"<dt>{k}</dt><dd>{v}</dd>"
             for k, v in (
                 (t("Window", "창"), e(f.get("window", "").replace("x", " × "))),
                 (
-                    t("Vertical controls", "세로 컨트롤"),
+                    t("Vertical bar edge", "바가 설 변"),
                     t(*EDGE[f["verticalBarEdge"]]) if f.get("verticalBarEdge") in EDGE else "",
                 ),
             )
