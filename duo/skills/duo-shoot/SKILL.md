@@ -199,12 +199,12 @@ open .duo/report.html
 간다. 거기에 **측정값까지 들어간다.** 안 넣으면 고치는 쪽이 사진만 보고 숫자를 되짚는다.
 
 ```
-듀오 수정: location / outer-portrait-trailing
+듀오 수정: <화면> / outer-portrait-trailing
 파일  <경로>
 컨테이너  <무엇 안에>
 창 466x678  views 118  root UINavigationController  바 2
 safeArea  t=0.0 l=0.0 b=34.0 r=84.0
-사진  outer-portrait-trailing-location.png
+사진  outer-portrait-trailing-<화면>.png
 ```
 
 **복사의 쓸모는 맵의 경로에 달려 있다.** 경로가 비면 붙여넣어도 어디를 열지 모른다.

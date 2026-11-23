@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Lay the shots out as one page, a card per screen with its poses behind chips.
 
-    make_report.py <shots-dir> [--map <screens.md>] [--out <report.html>] [--title <name>]
-                   [--env <text>] [--link]
+    make_report.py <shots-dir> [--map <screens.md>] [--findings <findings.md>]
+                   [--out <report.html>] [--title <name>] [--env <text>] [--link]
 
-Reads only what the sweep and the map already wrote, so it collects nothing and judges
-nothing. Defaults: the map at <shots-dir>/../screens.md, the page at <shots-dir>/../report.html.
+Reads only what the sweep, the map and the judgment already wrote, so it collects nothing and
+judges nothing. Defaults: the map at <shots-dir>/../screens.md, the findings beside it, the
+page at <shots-dir>/../report.html. With no findings file every screen renders as before.
 
 A row is a screen and every pose stands in it at once, bottom edges aligned, each drawn at
 its true size relative to the others. The job is picking the bad frame out of a set, which is
@@ -58,12 +59,12 @@ def read_sweeps(shots):
     return screens
 
 
-def read_map(path):
-    """The first markdown table in the map, keyed by the screen name. Columns are found by
-    their headings rather than by position, since the map is written by hand and grows."""
+def read_table(path):
+    """The first markdown table in a file, as a list of dicts. Columns are found by their
+    headings rather than by position, since these files are written by hand and grow."""
     if not path or not path.exists():
-        return {}
-    rows, header = {}, None
+        return []
+    out, header = [], None
     for line in path.read_text(errors="replace").splitlines():
         if not line.strip().startswith("|"):
             if header:
@@ -75,11 +76,28 @@ def read_map(path):
         if header is None:
             header = cells
             continue
-        row = dict(zip(header, cells))
-        name = next((v for k, v in row.items() if "화면" in k), "")
-        if name:
-            rows[name.strip("`")] = row
-    return rows
+        out.append(dict(zip(header, cells)))
+    return out
+
+
+def named(row):
+    return next((v for k, v in row.items() if "화면" in k), "").strip("`")
+
+
+def read_map(path):
+    """One row per screen: where it lives, how it was staged, and the verdict on it."""
+    return {named(r): r for r in read_table(path) if named(r)}
+
+
+def read_findings(path):
+    """One row per finding, not per screen, because a screen can fail more than one check
+    and a per-screen row has nowhere to put the second one. Grouped back by screen here and
+    counted by symptom at the foot of the page."""
+    found = {}
+    for row in read_table(path):
+        if named(row):
+            found.setdefault(named(row), []).append(row)
+    return found
 
 
 HERE = Path(__file__).resolve().parent
@@ -97,6 +115,42 @@ def t(en, ko):
     Swapping text nodes from script would mean wiring every string; a pair of spans and one
     attribute on the root does the same for a few hundred bytes."""
     return f"<span lang='en'>{html.escape(en)}</span><span lang='ko'>{html.escape(ko)}</span>"
+
+
+# The four words duo-judge writes, in the order they are worth reading. An unknown word is
+# carried through as written rather than dropped, because the map is edited by hand and a
+# verdict nobody recognises still has to reach the person who wrote it.
+VERDICT = {
+    "고칠 것": ("fix", "Fix", "고칠 것", 0),
+    "의심": ("susp", "Suspect", "의심", 1),
+    "판정 불가": ("void", "No verdict", "판정 불가", 2),
+    "통과": ("pass", "Pass", "통과", 3),
+}
+
+
+def verdict_of(row):
+    raw = (row.get("판정") or "").strip().strip("`")
+    if not raw:
+        return None
+    return next((v for word, v in VERDICT.items() if word in raw), ("susp", raw, raw, 1))
+
+
+def rank_of(row):
+    """Broken first. A report that leads with what passed buries the only rows anyone opened
+    it for, and the map is written in whatever order the screens were found."""
+    v = verdict_of(row)
+    return v[3] if v else 4
+
+
+def aimed(found):
+    """The poses the findings point at, as token sets. Matched loosely so a note that says
+    outer-portrait still marks outer-portrait-trailing, which is what the sweep named the
+    file. Without this the reader has five shots and a sentence about one of them."""
+    out = []
+    for row in found:
+        cell = (row.get("자세") or "").strip().strip("`")
+        out += [set(p.strip().lower().split("-")) for p in cell.split(",") if p.strip()]
+    return out
 
 
 def group_of(row):
@@ -280,7 +334,39 @@ def tail(path, keep=1):
     return "/".join(parts[-keep:]) if len(parts) > keep else path
 
 
-def row_html(name, poses, row, src_of):
+def tally(found, rows):
+    """What came back, by symptom. At six screens the rows above say it; at three hundred
+    nobody reads them in order and the only useful question is which symptom to work on
+    first. Counting screens rather than findings, since the work is per screen."""
+    e = html.escape
+    by = {}
+    for name, items in found.items():
+        for item in items:
+            key = (item.get("항목") or "").strip().strip("`")
+            if key:
+                by.setdefault(key, set()).add(name)
+    if not by:
+        return ""
+    body = "".join(
+        f"<tr><th scope='row'>{e(key)}</th>"
+        f"<td class='num'>{t(str(len(who)), f'화면 {len(who)}')}</td>"
+        f"<td class='who-list'>{e(', '.join(sorted(who)))}</td></tr>"
+        for key, who in sorted(by.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+    )
+    open_ = sorted(n for n, r in rows.items() if verdict_of(r) and verdict_of(r)[0] != "pass")
+    return (
+        "<section class='tally'><div class='wide'><table class='facts'>"
+        f"<caption>{t('By symptom', '증상별')}</caption>"
+        f"<thead><tr><th>{t('Symptom', '항목')}</th>"
+        f"<th class='num'>{t('Screens', '화면')}</th><th></th></tr></thead>"
+        f"<tbody>{body}</tbody>"
+        f"<tfoot><tr><th scope='row'>{t('Screens with something open', '남은 화면')}</th>"
+        f"<td class='num'>{len(open_)}</td><td class='who-list'>{e(', '.join(open_))}</td>"
+        "</tr></tfoot></table></div></section>"
+    )
+
+
+def row_html(name, poses, row, found, src_of):
     """One screen, one row: every pose laid out at true relative scale and aligned along a
     common bottom edge. A contact sheet, because the job is picking the bad frame out of a
     set, and anything that shows one pose at a time hides the comparison that does it."""
@@ -288,6 +374,32 @@ def row_html(name, poses, row, src_of):
     path = (row.get("경로") or "").strip("`")
     status = row.get("상태") or ""
     warn = bool(status) and ("못" in status or "비었" in status)
+    seen = verdict_of(row)
+
+    def note_html(item):
+        """What is wrong and, on the next line, which way to go. The reader of this page is
+        the person who will open the file, and a note that only names the fault sends them
+        back to work it out again."""
+        what = (item.get("무엇이") or "").strip()
+        fix = (item.get("수정") or "").strip()
+        return f"<li><b>{e(what)}</b>{f'<span>{e(fix)}</span>' if fix else ''}</li>" if what else ""
+
+    # Each note sits under the shot it is about, repeated when it names more than one pose.
+    # A note in the margin with a ring to connect it reads fine with one finding and stops
+    # working with two: the reader has two sentences, two ringed shots and no pairing.
+    at = aimed(found)
+    loose = [
+        item
+        for item in found
+        if not any(
+            want <= set(pose.lower().split("-"))
+            for want in aimed([item])
+            for pose in poses
+        )
+    ]
+    # Only the ones no shot claimed. Left here they would be said twice; dropped they would
+    # be lost, and a finding whose pose was mistyped is exactly the one worth seeing.
+    why = f"<ul class='why'>{''.join(note_html(i) for i in loose)}</ul>" if loose else ""
 
     longest = max((max(size_of(f)) for f in poses.values()), default=0)
     scale = BOX / longest if longest else 1
@@ -322,19 +434,28 @@ def row_html(name, poses, row, src_of):
             if v
         )
         bar = f"<dl>{facts}</dl>" if facts else ""
+        tokens = set(pose.lower().split("-"))
+        mine = [i for i in found if any(want <= tokens for want in aimed([i]))]
+        said = "".join(note_html(i) for i in mine)
+        hit = " hit" if mine else ""
         frames.append(
-            f'<figure style="width:{max(w, 112)}px">{shot}'
+            f'<figure class="cell{hit}" style="width:{max(w, 112)}px">{shot}'
+            f'<div class="meta">'
             f'<figcaption><b>{e(state)}</b><span>{e(turn)}</span></figcaption>'
-            f"{bar}"
+            + (f"<ul class='why'>{said}</ul>" if said else "")
+            + f"{bar}"
             f'<button type="button" class="copy" data-copy="{e(copy_block(name, pose, f, row))}"'
             f" data-done-en='Copied' data-done-ko='복사됨'>"
-            f"{t('Copy', '복사')}</button></figure>"
+            f"{t('Copy', '복사')}</button></div></figure>"
         )
 
     return (
-        f'<div class="row" data-name="{e(name.lower())}">'
-        f'<div class="who"><h3>{e(name)}</h3>'
+        f'<div class="row {seen[0] if seen else ""}" data-name="{e(name.lower())}">'
+        f'<div class="who">'
+        + (f'<p class="verdict {seen[0]}">{t(seen[1], seen[2])}</p>' if seen else "")
+        + f"<h3>{e(name)}</h3>"
         + (f'<p class="path" title="{e(path)}">{e(tail(path))}</p>' if path else "")
+        + why
         + (f'<p class="flag">{e(status)}</p>' if warn else "")
         + f'</div><div class="strip">{"".join(frames)}</div></div>'
     )
@@ -350,6 +471,11 @@ def main(argv):
     if not shots.is_dir():
         sys.exit(f"not a directory: {shots}")
     map_path = Path(argv[argv.index("--map") + 1]) if "--map" in argv else shots.parent / "screens.md"
+    found_path = (
+        Path(argv[argv.index("--findings") + 1])
+        if "--findings" in argv
+        else shots.parent / "findings.md"
+    )
     out = Path(argv[argv.index("--out") + 1]) if "--out" in argv else shots.parent / "report.html"
     # The repo this was shot from, two levels up from the shots. A reader opening the file
     # months later needs to know which app it is before anything else on the page.
@@ -375,6 +501,7 @@ def main(argv):
     if not screens:
         sys.exit(f"no sweep-*.txt in {shots}")
     rows = read_map(map_path)
+    found = read_findings(found_path)
 
     groups = {}
     for name in screens:
@@ -395,7 +522,8 @@ def main(argv):
         body = []
         for group in sorted(groups, key=lambda g: (g == "", g)):
             made = "".join(
-                row_html(n, screens[n], rows.get(n, {}), src_of) for n in sorted(groups[group])
+                row_html(n, screens[n], rows.get(n, {}), found.get(n, []), src_of)
+                for n in sorted(groups[group], key=lambda n: (rank_of(rows.get(n, {})), n))
             )
             label = f"<h2>{html.escape(group)}</h2>" if group else ""
             tag = html.escape(group, quote=True)
@@ -417,7 +545,7 @@ def main(argv):
         f"{where_html}"
         f"{summary(screens, groups, images)}"
         f"{picker(groups)}</div>"
-        f"<main>{''.join(body)}</main>"
+        f"<main>{''.join(body)}{tally(found, rows)}</main>"
         "<dialog id='zoom'><figure><img alt=''>"
         "<figcaption><span class='who'></span><span class='what'></span></figcaption>"
         f"</figure><button type='button' class='shut' aria-label="

@@ -6,7 +6,7 @@
 :root {
   color-scheme:light;
   --paper:#fff; --ink:#1d1d1f; --quiet:#86868b; --rule:#d2d2d7;
-  --tint:#0071e3; --flag:#b25000; --edge:rgba(0,0,0,.14);
+  --tint:#0071e3; --flag:#b25000; --bad:#d70015; --edge:rgba(0,0,0,.14);
 }
 * { box-sizing:border-box; }
 body { margin:0; background:var(--paper); color:var(--ink);
@@ -73,27 +73,74 @@ section > h2 { font-size:13px; font-weight:400; color:var(--quiet); letter-spaci
 .path { font:11px/1.5 ui-monospace,"SF Mono",SFMono-Regular,monospace; color:var(--quiet);
         margin:4px 0 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .flag { font-size:13px; color:var(--flag); margin:8px 0 0; letter-spacing:-.003em; }
+/* The judgment, and the one line behind it. A word and a dot rather than a filled pill: the
+   page is paper and hairlines, and a block of colour here would outweigh the screenshots. */
+.verdict { font-size:12px; font-weight:600; letter-spacing:-.003em; margin:0 0 5px;
+           display:flex; align-items:center; gap:6px; color:var(--quiet); }
+.verdict::before { content:""; width:7px; height:7px; border-radius:50%;
+                   background:currentColor; flex:0 0 auto; }
+.verdict.fix { color:var(--bad); }
+.verdict.susp { color:var(--flag); }
+.verdict.void { color:var(--ink); }
+.verdict.void::before { background:none; box-shadow:inset 0 0 0 1.5px currentColor; }
+.verdict.pass::before { background:none; box-shadow:inset 0 0 0 1px var(--rule); }
+/* Two lines per finding: the fault, then where to take it. A screen can carry more than one,
+   so this is a list and not a sentence. */
+.why { font-size:12.5px; margin:0; padding:0; list-style:none; letter-spacing:-.003em;
+       line-height:1.42; }
+.who > .why { margin-top:9px; }
+.why li + li { margin-top:8px; }
+.why b { display:block; font-weight:500; color:var(--ink); }
+.why span { display:block; color:var(--quiet); margin-top:1px; padding-left:13px;
+            text-indent:-13px; }
+.why span::before { content:"→\00a0"; }
+/* Ringed rather than tinted: a colour cast over a screenshot is the one thing this page
+   must never do, since telling a real rendering fault from an artefact is the whole job.
+   Drawn inside the shot and not around it, because the strip scrolls and anything painted
+   outside the box is cut off at the first and last column. */
+.row { --mark:var(--bad); }
+.row.susp { --mark:var(--flag); }
+.row.void { --mark:var(--ink); }
+.cell.hit .shot::after { content:""; position:absolute; inset:0; border-radius:5px;
+                         box-shadow:inset 0 0 0 2px var(--mark); pointer-events:none; }
+/* The ring and the pose name carry the colour. The sentence under a ringed shot does not
+   need to repeat it, and three reds in one 150px column is a wall. */
+.cell.hit figcaption b { color:var(--mark); }
+/* The counts, kept at the foot. The sheet above is for looking; this is for deciding what
+   to work on first, which is a question nobody has until they have read some of it. */
+.tally { margin-top:56px; padding-top:34px; border-top:1px solid var(--rule); }
+.tally .wide { margin:0; }
+.tally .who-list { color:var(--quiet); padding-left:30px; }
 
 /* Bottom-aligned, so the step between a 466pt panel and a 951pt one reads as a silhouette
    before anyone looks at a number. */
-.strip { display:flex; gap:26px; align-items:flex-end; overflow-x:auto; padding-bottom:4px; }
-figure { margin:0; flex:0 0 auto; }
-.shot { display:block; padding:0; border:0; border-radius:5px; overflow:hidden;
-        background:none; cursor:zoom-in; box-shadow:0 0 0 1px var(--edge); }
+/* Two rows, not one line of boxes. The shots share the top row so they stay bottom-aligned
+   however much text sits under them, and everything below starts on the same line. Hanging
+   the notes off each figure in a flex row would push its shot up and lose the silhouette. */
+.strip { display:grid; grid-auto-flow:column; grid-auto-columns:max-content;
+         grid-template-rows:1fr auto; gap:0 26px; overflow-x:auto; padding-bottom:4px; }
+figure { margin:0; grid-row:span 2; display:grid; grid-template-rows:subgrid; }
+.shot { display:block; padding:0; border:0; border-radius:5px; overflow:hidden; align-self:end;
+        background:none; cursor:zoom-in; box-shadow:0 0 0 1px var(--edge); position:relative; }
 .shot img { width:100%; height:100%; display:block; }
-.gone { border-radius:5px; border:1px dashed var(--rule); }
-figcaption { font-size:13px; letter-spacing:-.006em; margin:12px 0 0;
-             display:flex; flex-direction:column; }
+.gone { border-radius:5px; border:1px dashed var(--rule); align-self:end; }
+/* Four different kinds of thing stack under a shot: which pose it is, what is wrong with
+   it, what was measured, and one control. Run together at one size they read as a seven
+   line paragraph. Each band is set off by a rule and its own weight instead. */
+.meta > * + * { border-top:1px solid var(--rule); padding-top:9px; margin-top:9px; }
+figcaption { font-size:13px; letter-spacing:-.006em; margin:13px 0 0;
+             display:flex; flex-direction:column; gap:1px; }
 figcaption b { font-weight:600; }
 figcaption span { color:var(--quiet); font-size:12px; }
 /* The value column is clamped, not sized to content: a long type name would otherwise push
    the numbers past the frame they belong to and into the next pose. */
-dl { display:grid; grid-template-columns:auto minmax(0,1fr); gap:0 10px; margin:4px 0 0;
-     font-size:12px; color:var(--quiet); font-variant-numeric:tabular-nums; }
+dl { display:grid; grid-template-columns:auto minmax(0,1fr); gap:3px 10px;
+     font-size:11px; color:var(--quiet); font-variant-numeric:tabular-nums;
+     letter-spacing:0; }
 dt { grid-column:1; }
-dd { grid-column:2; margin:0; min-width:0; overflow-wrap:anywhere; }
-.copy { margin-top:10px; padding:0; font:inherit; font-size:13px; letter-spacing:-.006em;
-        color:var(--tint); background:none; border:0; cursor:pointer; }
+dd { grid-column:2; margin:0; min-width:0; overflow-wrap:anywhere; color:var(--ink); }
+.copy { padding:0; font:inherit; font-size:12px; letter-spacing:-.003em;
+        color:var(--tint); background:none; border:0; cursor:pointer; text-align:left; }
 .copy:hover { text-decoration:underline; }
 .copy:focus-visible, .shot:focus-visible { outline:2px solid var(--tint); outline-offset:3px; }
 
@@ -140,7 +187,8 @@ dd { grid-column:2; margin:0; min-width:0; overflow-wrap:anywhere; }
   main { padding:0; }
   .row { grid-template-columns:1fr; gap:10px; padding:16px 0;
          break-inside:avoid; page-break-inside:avoid; }
-  .strip { flex-wrap:wrap; overflow:visible; gap:16px; }
+  .strip { display:flex; flex-wrap:wrap; align-items:flex-end; overflow:visible; gap:16px; }
+  figure { display:block; }
   section { margin-bottom:0; }
   .shot { box-shadow:none; outline:1px solid #ccc; }
   .wide { overflow:visible; }
