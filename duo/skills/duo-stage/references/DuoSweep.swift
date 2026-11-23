@@ -201,7 +201,12 @@ enum DuoSweep {
       let size = window.bounds.size
       let inset = window.safeAreaInsets
       let views = window.rootViewController.map { viewCount($0.view) } ?? 0
-      note("[\(pose)] \(screen.name) window=\(Int(size.width))x\(Int(size.height)) views=\(views)")
+      // The root's own type, not a guess at what kind of thing it is. A screen that was meant
+      // to stand inside a container and went in alone shows up here as the leaf, and the
+      // picture is then missing whatever the container draws. No class is looked for by name:
+      // an app's bar need not be a system type, and the ways of hiding one cannot be listed.
+      let rootType = window.rootViewController.map { String(describing: type(of: $0)) } ?? "none"
+      note("[\(pose)] \(screen.name) root=\(rootType) window=\(Int(size.width))x\(Int(size.height)) views=\(views)")
       note("  safeArea t=\(inset.top) l=\(inset.left) b=\(inset.bottom) r=\(inset.right)")
 
       // Whatever sits over the screen is in the image too, so the reader has to know it is
