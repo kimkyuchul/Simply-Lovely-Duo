@@ -165,7 +165,7 @@ xcrun simctl get_app_container <UDID> <번들 id> data
 - **못 세운 것과 사유.** 가짜를 건넬 자리가 없어서인가, 생성 코드를 못 찾아서인가
 - **되돌리는 법.** 넣은 파일과 줄. 커밋하지 않았다는 사실
 
-**Reply:** 위 넷. 다음은 duo-shoot 이 자세를 돌린다.
+**Reply:** 위 넷. 다음은 duo-shoot 이 기기 자세를 돌린다.
 
 ## 안 하는 것
 
