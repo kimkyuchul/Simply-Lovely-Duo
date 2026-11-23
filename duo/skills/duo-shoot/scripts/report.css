@@ -1,0 +1,127 @@
+/* No filled surfaces anywhere. The muddiness came from stacking greys: a grey card on a grey
+   page holding a grey frame around a screenshot. Here the shots sit on paper and hairlines do
+   the dividing, so the only colour on the page belongs to the screenshots themselves. */
+/* Paper only, whatever the system is set to. These are screenshots of a phone UI that is
+   itself mostly white, and a dark page around them turns every shot into a lit panel. */
+:root {
+  color-scheme:light;
+  --paper:#fff; --ink:#1d1d1f; --quiet:#86868b; --rule:#d2d2d7;
+  --tint:#0071e3; --flag:#b25000; --edge:rgba(0,0,0,.14);
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink);
+       font:17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","Pretendard",system-ui,sans-serif;
+       -webkit-font-smoothing:antialiased; font-synthesis:none; }
+
+.masthead { padding:56px 40px 24px; max-width:1800px; }
+h1 { font-size:40px; font-weight:600; letter-spacing:-.022em; line-height:1.08; margin:0; }
+/* One language at a time, chosen on the root. */
+:root[data-lang="en"] [lang="ko"], :root[data-lang="ko"] [lang="en"] { display:none; }
+.lang { float:right; display:flex; border:1px solid var(--rule); border-radius:980px;
+        overflow:hidden; }
+.lang button { font:inherit; font-size:12px; letter-spacing:-.003em; padding:5px 12px;
+               border:0; background:none; color:var(--quiet); cursor:pointer; }
+.lang button[aria-pressed="true"] { color:var(--paper); background:var(--ink); }
+.lang button:focus-visible { outline:2px solid var(--tint); outline-offset:-2px; }
+.copy[data-done] { font-size:0; }
+.copy[data-done]::after { font-size:13px; content:attr(data-done-en); }
+:root[data-lang="ko"] .copy[data-done]::after { content:attr(data-done-ko); }
+.count { font-size:15px; color:var(--quiet); letter-spacing:-.011em; margin:8px 0 0; }
+.where { font-size:13px; color:var(--quiet); letter-spacing:-.003em; margin:3px 0 0; }
+.facts .art { padding-right:12px; width:24px; }
+.pose { display:block; fill:none; stroke:currentColor; stroke-width:1.4; color:var(--quiet); }
+.facts .gloss { color:var(--quiet); }
+/* The table keeps its own scrollbar rather than pushing the page sideways: a phone-width
+   reader should never have to scroll the whole report to reach a screenshot. */
+.wide { overflow-x:auto; margin:24px 0 0; }
+.facts { border-collapse:collapse; font-size:13px; letter-spacing:-.003em; }
+.facts caption { text-align:left; color:var(--quiet); padding-bottom:8px; }
+.facts th { font-weight:400; color:var(--quiet); text-align:left; padding:0 30px 7px 0;
+            border-bottom:1px solid var(--rule); white-space:nowrap; }
+.facts td { padding:7px 30px 7px 0; border-bottom:1px solid var(--rule); white-space:nowrap; }
+.facts tbody tr:last-child td { border-bottom:0; }
+.facts tfoot th, .facts tfoot td { border-top:1px solid var(--rule); border-bottom:0;
+                                   padding-top:8px; }
+.facts tfoot th { color:var(--ink); }
+.facts .num { text-align:right; font-variant-numeric:tabular-nums; padding-right:0;
+              min-width:96px; }
+.poses { font-size:13px; color:var(--quiet); letter-spacing:-.003em; margin:4px 0 0; }
+.find { margin:26px 0 0; }
+select { -webkit-appearance:none; appearance:none; font:inherit; font-size:14px;
+         color:inherit; background:none; border:1px solid var(--rule); border-radius:9px;
+         padding:7px 32px 7px 12px; cursor:pointer;
+         background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),
+                          linear-gradient(135deg,currentColor 50%,transparent 50%);
+         background-position:calc(100% - 17px) 54%, calc(100% - 12px) 54%;
+         background-size:5px 5px, 5px 5px; background-repeat:no-repeat; }
+select:focus-visible { outline:2px solid var(--tint); outline-offset:1px; }
+
+main { padding:0 40px 96px; max-width:1800px; }
+section { margin-top:40px; }
+section > h2 { font-size:13px; font-weight:400; color:var(--quiet); letter-spacing:-.003em;
+               margin:0 0 4px; }
+
+/* A row is a screen. The name stays left, the poses run right and scroll if the set is wide. */
+.row { display:grid; grid-template-columns:248px minmax(0,1fr); gap:32px; align-items:start;
+       padding:30px 0; border-top:1px solid var(--rule); }
+.who h3 { font-size:21px; font-weight:600; letter-spacing:-.018em; margin:0; }
+.path { font:12px/1.5 ui-monospace,"SF Mono",SFMono-Regular,monospace; color:var(--quiet);
+        margin:6px 0 0; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:3;
+        -webkit-box-orient:vertical; overflow:hidden; }
+.flag { font-size:13px; color:var(--flag); margin:8px 0 0; letter-spacing:-.003em; }
+
+/* Bottom-aligned, so the step between a 466pt panel and a 951pt one reads as a silhouette
+   before anyone looks at a number. */
+.strip { display:flex; gap:26px; align-items:flex-end; overflow-x:auto; padding-bottom:4px; }
+figure { margin:0; flex:0 0 auto; }
+.shot { display:block; padding:0; border:0; border-radius:5px; overflow:hidden;
+        background:none; cursor:zoom-in; box-shadow:0 0 0 1px var(--edge); }
+.shot img { width:100%; height:100%; display:block; }
+.gone { border-radius:5px; border:1px dashed var(--rule); }
+figcaption { font-size:13px; letter-spacing:-.006em; margin:12px 0 0;
+             display:flex; flex-direction:column; }
+figcaption b { font-weight:600; }
+figcaption span { color:var(--quiet); font-size:12px; }
+/* The value column is clamped, not sized to content: a long type name would otherwise push
+   the numbers past the frame they belong to and into the next pose. */
+dl { display:grid; grid-template-columns:auto minmax(0,1fr); gap:0 10px; margin:4px 0 0;
+     font-size:12px; color:var(--quiet); font-variant-numeric:tabular-nums; }
+dt { grid-column:1; }
+dd { grid-column:2; margin:0; min-width:0; overflow-wrap:anywhere; }
+.copy { margin-top:10px; padding:0; font:inherit; font-size:13px; letter-spacing:-.006em;
+        color:var(--tint); background:none; border:0; cursor:pointer; }
+.copy:hover { text-decoration:underline; }
+.copy:focus-visible, .shot:focus-visible { outline:2px solid var(--tint); outline-offset:3px; }
+
+@media (max-width:900px) {
+  .masthead { padding:40px 22px 18px; }
+  main { padding:0 22px 72px; }
+  h1 { font-size:32px; }
+  .row { grid-template-columns:1fr; gap:14px; padding:22px 0; }
+  .facts th, .facts td { padding-right:18px; }
+  .facts .num { min-width:72px; }
+}
+@media (max-width:560px) {
+  h1 { font-size:27px; }
+  .facts .gloss { display:none; }
+  input { width:100%; }
+}
+
+
+/* The enlarged shot. Sized to the viewport rather than to the file, since the embedded copy
+   is a downscale and the question being asked of it is about layout, not pixels. */
+#zoom { border:0; padding:0; max-width:none; max-height:none; background:none;
+        color:var(--paper); }
+#zoom::backdrop { background:rgba(0,0,0,.78); backdrop-filter:blur(4px); }
+#zoom figure { margin:0; display:flex; flex-direction:column; align-items:center; gap:14px; }
+#zoom img { max-width:92vw; max-height:82vh; border-radius:8px; display:block;
+            box-shadow:0 20px 60px rgba(0,0,0,.5); }
+#zoom figcaption { display:flex; gap:16px; align-items:baseline; font-size:13px;
+                   letter-spacing:-.006em; }
+#zoom .who { font-weight:600; }
+#zoom .what { opacity:.62; }
+.shut { position:fixed; top:18px; right:22px; width:34px; height:34px; font:inherit;
+        font-size:20px; line-height:1; color:inherit; background:rgba(255,255,255,.14);
+        border:0; border-radius:50%; cursor:pointer; }
+.shut:hover { background:rgba(255,255,255,.24); }
+.shut:focus-visible { outline:2px solid #fff; outline-offset:2px; }
