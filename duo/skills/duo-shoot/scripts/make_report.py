@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """Lay the shots out as one page, a card per screen with its poses behind chips.
 
-    make_report.py <shots-dir> [--map <screens.md>] [--findings <findings.md>]
+    make_report.py <shots-dir> [--phone <dir>] [--after <dir>] [--phone-after <dir>]
+                   [--map <screens.md>] [--findings <findings.md>]
                    [--out <report.html>] [--title <name>] [--env <text>] [--link]
 
 Reads only what the sweep, the map and the judgment already wrote, so it collects nothing and
 judges nothing. Defaults: the map at <shots-dir>/../screens.md, the findings beside it, the
 page at <shots-dir>/../report.html. With no findings file every screen renders as before.
+
+Four folders at most, and only the first is required: the Duo before the fix, an ordinary
+iPhone before it, and the same two after. Whatever is given is what gets drawn.
 
 A row is a screen and every pose stands in it at once, bottom edges aligned, each drawn at
 its true size relative to the others. The job is picking the bad frame out of a set, which is
@@ -36,24 +40,30 @@ PAIR = re.compile(r"(\w+)=(\S+)")
 SIZE = re.compile(r"(\d+)x(\d+)")
 
 
-def read_sweeps(shots):
+def read_sweeps(shots, prefix="", into=None):
     """screen -> pose -> fields. Tolerant of older runs: every value is a key=value token or
-    an indented line kept verbatim, so a field that did not exist yet is simply absent."""
-    screens = {}
+    an indented line kept verbatim, so a field that did not exist yet is simply absent.
+
+    A prefix keeps two devices apart. The harness names a pose by the window it measured, and
+    an ordinary iPhone is tall enough to be called inner-portrait, which is also what the Duo
+    calls its open portrait. Each pose remembers the folder it came from, since the images of
+    a run live beside their own report and not beside each other."""
+    screens = into if into is not None else {}
     for report in sorted(shots.glob("sweep-*.txt")):
         current = None
         for line in report.read_text(errors="replace").splitlines():
             head = HEAD.match(line)
             if head:
-                current = {"pose": head["pose"], **dict(PAIR.findall(head["rest"]))}
-                screens.setdefault(head["name"], {})[head["pose"]] = current
+                pose = prefix + head["pose"]
+                current = {"pose": pose, "dir": shots, **dict(PAIR.findall(head["rest"]))}
+                screens.setdefault(head["name"], {})[pose] = current
                 continue
             if current is not None and line.startswith("  "):
                 body = line.strip()
                 current.update(dict(PAIR.findall(body)))
-                for prefix, key in (("wrote ", "image"), ("safeArea ", "safeArea"), ("over it ", "over")):
-                    if body.startswith(prefix):
-                        current[key] = body.removeprefix(prefix)
+                for lead, key in (("wrote ", "image"), ("safeArea ", "safeArea"), ("over it ", "over")):
+                    if body.startswith(lead):
+                        current[key] = body.removeprefix(lead)
             else:
                 current = None
     return screens
@@ -265,13 +275,16 @@ def label(pose):
     joined still reads Trailing. Said as the edge and not as the bars, because the second
     reading would turn an empty strip into a bar that is present."""
     parts = pose.split("-")
+    turn = next((TURN[part] for part in parts if part in TURN), "")
+    if parts[0] == "phone":
+        return "iPhone", turn
     if "folded" in parts:
         state = "Partially folded"
     elif parts[0] == "outer":
         state = "Outer display"
     else:
         state = "Fully open"
-    return state, next((TURN[part] for part in parts if part in TURN), "")
+    return state, turn
 
 
 def copy_block(name, pose, f, row):
@@ -337,7 +350,7 @@ def displays(shots, src_of):
         cells.append(
             f'<figure class="cell" style="width:{WIDE}px">'
             f'<button type="button" class="shot" style="width:{WIDE}px;height:{tall}px">'
-            f'<img src="{html.escape(src_of(p.name))}" alt="{html.escape(p.stem)}"'
+            f'<img src="{html.escape(src_of(shots, p.name))}" alt="{html.escape(p.stem)}"'
             f' loading="lazy"></button>'
             f"<figcaption><b>{html.escape(state)}</b><span>{html.escape(turn)}</span>"
             f"</figcaption></figure>"
@@ -499,7 +512,7 @@ def row_html(name, poses, row, found, src_of, every=None):
         f = poses[pose]
         w, h = drawn(f, scale)
         state, turn = label(pose)
-        src = src_of(f.get("image"))
+        src = src_of(f.get("dir"), f.get("image"))
         # A button, not a link: it opens the picture here rather than navigating away, and
         # a dialog gives Escape, the backdrop and focus handling without writing any of it.
         shot = (
@@ -590,45 +603,85 @@ def main(argv):
 
     env = argv[argv.index("--env") + 1] if "--env" in argv else ""
 
+    def folder(flag):
+        return Path(argv[argv.index(flag) + 1]) if flag in argv else None
+
+    # An ordinary iPhone is shot too, because a width cap does not ask what device it is on
+    # and the Duo is never the only thing that changed. Its shots live in their own folder
+    # and take a prefix, since the harness would name its portrait the same as the Duo's.
+    phone, after_dir, phone_after = folder("--phone"), folder("--after"), folder("--phone-after")
+
     screens = read_sweeps(shots)
+    if phone:
+        read_sweeps(phone, prefix="phone-", into=screens)
     if not screens:
         sys.exit(f"no sweep-*.txt in {shots}")
+
+    after = {}
+    if after_dir:
+        read_sweeps(after_dir, into=after)
+    if phone_after:
+        read_sweeps(phone_after, prefix="phone-", into=after)
+
     rows = read_map(map_path)
     found = read_findings(found_path)
 
     groups = {}
-    for name in screens:
+    for name in list(screens) + [n for n in after if n not in screens]:
         groups.setdefault(group_of(rows.get(name, {})), []).append(name)
 
     poses = sorted({p for v in screens.values() for p in v})
-    # The window each pose reported, from whichever screen reached it, so a screen that
-    # missed that pose can still be given an empty frame of the right size.
-    windows = {}
-    for per_pose in screens.values():
-        for pose, f in per_pose.items():
-            windows.setdefault(pose, f.get("window", ""))
+
+    def sizes(per_screen):
+        """The window each pose reported, from whichever screen reached it, so a screen that
+        missed that pose can still be given an empty frame of the right size."""
+        out = {}
+        for per_pose in per_screen.values():
+            for pose, f in per_pose.items():
+                out.setdefault(pose, f.get("window", ""))
+        return out
+
+    windows, after_windows = sizes(screens), sizes(after)
     cache = {}
     with tempfile.TemporaryDirectory() as tmp:
         scratch = Path(tmp)
 
-        def src_of(image):
-            if not image:
+        def src_of(folder, image):
+            if not image or not folder:
                 return ""
+            folder = Path(folder)
+            link = f"{folder.name}/{image}"
             if "--link" in argv:
-                return f"{shots.name}/{image}"
-            return embed(shots / image, scratch, cache) or f"{shots.name}/{image}"
+                return link
+            return embed(folder / image, scratch, cache) or link
 
-        body = []
-        for group in sorted(groups, key=lambda g: (g == "", g)):
-            made = "".join(
-                row_html(n, screens[n], rows.get(n, {}), found.get(n, []), src_of, windows)
-                for n in sorted(groups[group], key=lambda n: (rank_of(rows.get(n, {})), n))
+        def sheet(per_screen, sizes):
+            """One contact sheet. Called once for what was shot before the fix and once for
+            what was shot after, so the two never mix in a row: a reader comparing them has
+            to be able to say which state a picture is in."""
+            out = []
+            for group in sorted(groups, key=lambda g: (g == "", g)):
+                made = "".join(
+                    row_html(n, per_screen[n], rows.get(n, {}), found.get(n, []), src_of, sizes)
+                    for n in sorted(groups[group], key=lambda n: (rank_of(rows.get(n, {})), n))
+                    if n in per_screen
+                )
+                label = f"<h2>{html.escape(group)}</h2>" if group else ""
+                tag = html.escape(group, quote=True)
+                out.append(f"<section data-group='{tag}'>{label}{made}</section>")
+            return "".join(out)
+
+        body = [sheet(screens, windows)]
+        if after:
+            body.append(
+                "<section class='after'>"
+                f"<h2>{t('After the fix', '수정 후')}</h2>"
+                f"<p class='note'>{t('Shot again after the change. The rings point at the same poses, so the question is whether they still show anything.', '고친 뒤 다시 찍었다. 테두리는 같은 자세를 가리키니 거기에 아직 뭔가 보이는지만 보면 된다.')}</p>"
+                f"{sheet(after, after_windows)}</section>"
             )
-            label = f"<h2>{html.escape(group)}</h2>" if group else ""
-            tag = html.escape(group, quote=True)
-            body.append(f"<section data-group='{tag}'>{label}{made}</section>")
 
-    images = sum(1 for v in screens.values() for f in v.values() if f.get("image"))
+    images = sum(1 for v in list(screens.values()) + list(after.values())
+                 for f in v.values() if f.get("image"))
     where_html = f"<p class='where'>{html.escape(env)}</p>" if env else ""
     out.write_text(
         "<!doctype html><html lang='en' data-lang='en'><meta charset='utf-8'>"

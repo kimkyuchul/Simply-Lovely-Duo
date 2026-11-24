@@ -72,6 +72,23 @@ python3 scripts/pull_pose.py <UDID> <번들 id> .duo/shots            # 끝나�
 **모을 곳은 `.duo/shots` 다.** 맵 옆에 둔다. [../../docs/again.md](../../docs/again.md) 가
 정한다. **시뮬은 duo-check 가 출력한 것에서 고르고 새로 만들지 않는다.**
 
+### 보통 iPhone 으로도 한 번 찍는다
+
+**폭으로 거는 대응은 기기를 묻지 않는다.** 가로 iPhone 은 844pt 라 듀오 내부 세로(669)보다
+넓고, 듀오용 수정이 거기에도 걸린다. 그래서 **듀오만 찍으면 무엇이 바뀌었는지 절반만 안다.**
+
+보통 iPhone 시뮬에 같은 하네스를 띄우고 **세로와 가로 둘**을 찍는다. 받는 곳은 `.duo/phone` 이다.
+
+```bash
+python3 scripts/pull_pose.py <iPhone UDID> <번들 id> .duo/phone --launch
+orientation landscape-left
+python3 scripts/pull_pose.py <iPhone UDID> <번들 id> .duo/phone
+```
+
+**폴더를 나누는 이유가 있다.** 하네스는 창 크기로 자세 이름을 짓는데, 보통 iPhone 도 세로가
+852pt 라 듀오와 같은 `inner-portrait` 로 찍힌다. 섞으면 서로 덮는다. 보고서가 읽을 때
+`phone-` 을 붙여 가른다.
+
 ## 4. 새 이름이 안 나오면 안 움직인 것이다
 
 자세마다 **전에 없던 이름**이 나와야 한다. 스크립트가 이미 꺼낸 자세를 건너뛰므로, 안
@@ -141,15 +158,17 @@ open .duo/report.html
 **환경은 넘겨 줘야 적힌다.** 스크립트가 지금 머신을 읽지 않는 것은 일부러다. 몇 주 뒤에 다시
 만들면 **그때의 툴체인이 지난주 사진에 붙는다.**
 
-| 무엇이 | 어디서 |
-| --- | --- |
-| 사진 | `.duo/shots/<자세>-<화면>.png` |
-| 화면 전체 | `.duo/shots/display-<자세>.png`. 자세마다 한 장 |
-| 측정값 | `sweep-<자세>.txt` |
-| 경로·컨테이너·상태·묶음·판정 | `.duo/screens.md` |
-| 발견 | `.duo/findings.md`. [duo-judge](../duo-judge/SKILL.md) 가 쓴다 |
+| 무엇이 | 어디서 | 넘기는 법 |
+| --- | --- | --- |
+| 듀오, 고치기 전 | `.duo/shots` | 첫 인자 |
+| 보통 iPhone, 고치기 전 | `.duo/phone` | `--phone` |
+| 듀오, 고친 뒤 | `.duo/after` | `--after` |
+| 보통 iPhone, 고친 뒤 | `.duo/phone-after` | `--phone-after` |
+| 경로·컨테이너·상태·묶음·판정 | `.duo/screens.md` | `--map` |
+| 발견 | `.duo/findings.md` | `--findings` |
 
-뒤의 둘은 없어도 된다. 없으면 사진만 나간다.
+**첫 번째만 있으면 된다.** 준 것만 그려진다. `--after` 를 주면 **`수정 후` 섹션이 따로**
+생긴다. 앞 섹션과 섞지 않는다. 섞으면 어느 사진이 어느 상태인지 말할 수 없다.
 
 **행은 화면 하나고 자세가 나란히 선다.** 보려는 것이 "이 화면이 자세에 따라 어떻게 깨지나"
 라서, 같은 화면이 흩어지면 비교가 안 된다.
