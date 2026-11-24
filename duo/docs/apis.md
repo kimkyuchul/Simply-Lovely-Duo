@@ -93,7 +93,31 @@ SwiftUI 짝.
 
 ## 이름만으로 모양이 안 나오는 것
 
-나머지는 헤더를 보면 된다. 여기 넷은 **짝이 안 보여서** 적는다.
+나머지는 헤더를 보면 된다. 여기 여섯은 **짝이 안 보여서** 적는다.
+
+바가 설 변을 읽기. 27.1 아래로 내려가는 앱은 **읽는 줄만** 감싼다. 감싸는 것은 가용성이지
+동작 분기가 아니다.
+
+```swift
+// SwiftUI
+@Environment(\.toolbarVerticalEdge) var edge
+
+// UIKit
+switch traitCollection.verticalBarEdge { ... }
+
+// 27.1 아래를 받는다면
+guard #available(iOS 27.1, *) else { return false }
+return traitCollection.verticalBarEdge != .unspecified
+```
+
+변이 바뀔 때 다시 배치하기. **넘기는 배열이 헤더에 정해져 있다.**
+
+```swift
+registerForTraitChanges(UITraitCollection.systemTraitsAffectingVerticalBarEdge) {
+    (controller: UIViewController, _: UITraitCollection) in
+    // 다시 배치
+}
+```
 
 뒤로·닫기를 세로 축 맨 위로. UIKit 은 **두 줄이 한 짝**이다.
 
