@@ -13,7 +13,7 @@ description: "이 레포의 화면들을 iPhone Duo 에 띄우려면 호스트 �
 
 그 숫자가 이 일이 반나절짜리인지 프로젝트인지를 가른다.
 
-[duo-check](../duo-check/SKILL.md) 으로 환경을 확인한 다음에 쓴다.
+[duo-build](../duo-build/SKILL.md) 가 환경과 빌드를 확인한 다음에 쓴다.
 
 ---
 

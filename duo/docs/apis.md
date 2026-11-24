@@ -24,6 +24,7 @@ grep -rln "<이름>" "$SDK/System/Library/Frameworks/" --include="*.swiftinterfa
 
 | 항목이 | |
 | --- | --- |
+| **글자만 있다** | 세로 바는 아이콘을 쓴다. **심볼을 붙여야 거기 간다** |
 | 심볼 하나로 설 수 있다 | **그게 제일 낫다.** 숫자는 `badge` 로 돌린다 |
 | 세로 표현이 있는 커스텀 뷰 | `.verticalPreferred` |
 | 심볼과 글을 오가는 것 | `.horizontalOnly`. 세로 바에서는 안 보이는 편이 낫다 |

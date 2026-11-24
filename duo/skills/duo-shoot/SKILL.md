@@ -70,7 +70,7 @@ python3 scripts/pull_pose.py <UDID> <번들 id> .duo/shots            # 끝나�
 ```
 
 **모을 곳은 `.duo/shots` 다.** 맵 옆에 둔다. [../../docs/again.md](../../docs/again.md) 가
-정한다. **시뮬은 duo-check 가 출력한 것에서 고르고 새로 만들지 않는다.**
+정한다. **시뮬은 duo-build 가 출력한 것에서 고르고 새로 만들지 않는다.**
 
 ### 보통 iPhone 으로도 한 번 찍는다
 
@@ -147,7 +147,7 @@ xcrun simctl privacy <UDID> grant all <번들 id>
 
 ```bash
 python3 scripts/make_report.py .duo/shots \
-  --env "<duo-check 가 출력한 Xcode 버전 · 런타임 · 시뮬 이름>"
+  --env "<duo-build 가 출력한 Xcode 버전 · 런타임 · 시뮬 이름>"
 open .duo/report.html
 ```
 
