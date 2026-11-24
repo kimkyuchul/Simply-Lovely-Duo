@@ -36,7 +36,7 @@ grep -rln "<이름>" "$SDK/System/Library/Frameworks/" --include="*.swiftinterfa
 | `UITraitCollection.systemTraitsAffectingVerticalBarEdge` | 27.1 | `registerForTraitChanges` 에 넘긴다 | 씀 |
 | `UIBarButtonItem.axisBehavior` · `UIBarButtonItemAxisBehavior` | 27.1 | 항목이 세로를 선호하게. `automatic` 은 내용을 보고 정한다 | 씀 |
 | `UIBarButtonItemVisibilityPriority` | **27.0** | 오버플로 순서. 기본 `.standard` | 씀 |
-| `UINavigationItem.verticalBarCompressionBehavior` · `UIVerticalBarCompressionBehavior` | 27.1 | 좁을 때 툴바와 탭바 중 무엇을 남길지 | 씀 |
+| `UINavigationItem.verticalBarCompressionBehavior` · `UIVerticalBarCompressionBehavior` | 27.1 | 좁을 때 툴바와 탭바 중 무엇을 남길지. **기본 `automatic` 은 탭바를 남긴다** | 씀 |
 | `UIViewController.preferredVerticalBarBehavior` · `UIVerticalBarBehavior` | 27.1 | 그 화면만 세로 바를 **안 쓰게** | 씀 |
 | `UIViewController.setNeedsUpdateOfVerticalBarConfiguration` | | 위 값을 다시 읽게 한다 | 씀 |
 
@@ -117,14 +117,21 @@ guard #available(iOS 27.1, *) else { return false }
 return traitCollection.verticalBarEdge != .unspecified
 ```
 
-변이 바뀔 때 다시 배치하기. **넘기는 배열이 헤더에 정해져 있다.**
+변이 바뀔 때 다시 배치하기. 넘기는 배열은 헤더에 있지만 **무엇이 들었는지는 안 적혀 있다.**
 
 ```swift
-registerForTraitChanges(UITraitCollection.systemTraitsAffectingVerticalBarEdge) {
-    (controller: UIViewController, _: UITraitCollection) in
+registerForTraitChanges(
+    UITraitCollection.systemTraitsAffectingVerticalBarEdge + [UITraitLayoutDirection.self]
+) { (controller: UIViewController, _: UITraitCollection) in
     // 다시 배치
 }
 ```
+
+레이아웃 방향을 더하는 이유는 **값이 left/right 가 아니라 leading/trailing** 이라서다. 좌우를
+뒤집는 언어에서는 같은 값이 다른 쪽 변을 뜻하고, 직접 배치를 맡은 코드는 거기서 어긋난다.
+이미 배열에 들어 있으면 더해도 달라지는 것이 없다.
+
+**핸들러가 불렸다고 변이 바뀐 것은 아니다.** 헤더가 그렇게 적는다. 읽어서 비교한다.
 
 뒤로·닫기를 세로 축 맨 위로. UIKit 은 **두 줄이 한 짝**이다.
 
