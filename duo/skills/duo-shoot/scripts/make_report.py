@@ -305,6 +305,52 @@ def picker(groups):
     )
 
 
+def png_size(path):
+    """Pixel size from the PNG header. The frames on this page are drawn at explicit sizes
+    rather than left to the image, because a button sized by its content collapses and clips
+    what is inside it. Thirteen bytes beats spawning a tool per file."""
+    try:
+        with path.open("rb") as f:
+            head = f.read(24)
+        if head[:8] != b"\x89PNG\r\n\x1a\n":
+            return (0, 0)
+        return (int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big"))
+    except OSError:
+        return (0, 0)
+
+
+def displays(shots, src_of):
+    """One picture of the whole display per pose, taken from outside the app.
+
+    Every other image here is drawn from the app's own window, so the status bar and the
+    Dynamic Island are missing from all of them, and on this device those share the side
+    strip with the app's bars. Without this row a reader calls that strip empty."""
+    found = sorted(shots.glob("display-*.png"), key=lambda p: p.name)
+    if not found:
+        return ""
+    WIDE = 160
+    cells = []
+    for p in found:
+        w, h = png_size(p)
+        tall = round(h * WIDE / w) if w else 280
+        state, turn = label(p.stem.removeprefix("display-"))
+        cells.append(
+            f'<figure class="cell" style="width:{WIDE}px">'
+            f'<button type="button" class="shot" style="width:{WIDE}px;height:{tall}px">'
+            f'<img src="{html.escape(src_of(p.name))}" alt="{html.escape(p.stem)}"'
+            f' loading="lazy"></button>'
+            f"<figcaption><b>{html.escape(state)}</b><span>{html.escape(turn)}</span>"
+            f"</figcaption></figure>"
+        )
+    cells = "".join(cells)
+    return (
+        "<section class='whole'>"
+        f"<h2>{t('Whole display', '화면 전체')}</h2>"
+        f"<p class='note'>{t('Taken from outside the app, so the status bar and the camera region are in these and in none of the others.', '앱 밖에서 찍어서 상태 막대와 카메라 영역이 여기에만 들어 있다. 나머지 사진에는 없다.')}</p>"
+        f"<div class='strip'>{cells}</div></section>"
+    )
+
+
 def summary(screens, groups, images):
     """What was shot, and in what. Someone opening this later asks which poses were covered
     before they ask anything about one screen, and a sentence carrying four numbers does not
@@ -598,7 +644,7 @@ def main(argv):
         f"{where_html}"
         f"{summary(screens, groups, images)}"
         f"{picker(groups)}</div>"
-        f"<main>{''.join(body)}{tally(found, rows)}</main>"
+        f"<main>{''.join(body)}{displays(shots, src_of)}{tally(found, rows)}</main>"
         "<dialog id='zoom'><figure><img alt=''>"
         "<figcaption><span class='who'></span><span class='what'></span></figcaption>"
         f"</figure><button type='button' class='shut' aria-label="

@@ -45,6 +45,23 @@ def launch(udid, bundle):
     )
 
 
+def shoot_display(udid, out):
+    """One picture of the whole display, taken from outside.
+
+    The app's own shots are drawn from its window, so anything another process draws is
+    absent: the status bar, the Dynamic Island, a system alert. On this device those share
+    the side strip with the app's bars, and a reader looking only at the app's picture will
+    call that strip empty when the system is using part of it. One shot per pose is enough
+    to see what stands there, and costs one call where shooting every screen this way would
+    cost one per screen."""
+    done = subprocess.run(
+        ["xcrun", "simctl", "io", udid, "screenshot", str(out)],
+        capture_output=True,
+        text=True,
+    )
+    return done.returncode == 0 and out.exists()
+
+
 def finished(report):
     try:
         return report.read_text().rstrip().splitlines()[-1].startswith("done:")
@@ -99,11 +116,15 @@ def main(argv):
         shutil.copy2(png, out_dir / png.name)
         pulled.append(png.name)
 
+    display = out_dir / f"display-{pose}.png"
+    whole = shoot_display(udid, display)
+
     print(f"pose {pose}")
     for line in report.read_text().splitlines():
         if line.startswith("["):
             print(f"  {line}")
     print(f"pulled {len(pulled)} png into {out_dir}")
+    print(f"display {display.name}" if whole else "display shot failed")
     return 0 if pulled else 1
 
 
