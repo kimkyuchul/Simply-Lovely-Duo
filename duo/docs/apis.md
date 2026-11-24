@@ -18,8 +18,15 @@ grep -rln "<이름>" "$SDK/System/Library/Frameworks/" --include="*.swiftinterfa
 주는 바를 쓰는 것**이다. 직접 만든 `UIToolbar` · `UINavigationBar` · `UITabBar` 인스턴스의
 내용은 **고려되지 않는다.** 여기 있는 것은 전부 이미 켜진 것을 **조정하는** 쪽이다.
 
-다만 **바 항목 안의 커스텀 뷰는 다르다.** `UIBarButtonItem(customView:)` 에 `axisBehavior` 를
-주면 세로 바로 간다. 못 가는 것은 커스텀 **컨테이너**다.
+다만 **바 항목 안의 커스텀 뷰는 다르다.** 기본값 `automatic` 은 내용을 보고 축을 정하는데,
+**텍스트와 이미지를 같이 쓰는 커스텀 뷰는 가로에 묶어 둔다.** 세로 표현이 있으면
+`axisBehavior = .verticalPreferred` 로 보낸다. 못 가는 것은 커스텀 **컨테이너**다.
+
+| 항목이 | |
+| --- | --- |
+| 심볼 하나로 설 수 있다 | **그게 제일 낫다.** 숫자는 `badge` 로 돌린다 |
+| 세로 표현이 있는 커스텀 뷰 | `.verticalPreferred` |
+| 심볼과 글을 오가는 것 | `.horizontalOnly`. 세로 바에서는 안 보이는 편이 낫다 |
 
 ## 바가 세로로 설 때
 
