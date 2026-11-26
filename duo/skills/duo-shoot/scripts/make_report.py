@@ -462,7 +462,7 @@ def tally(found, rows):
     )
 
 
-def row_html(name, poses, row, found, src_of, every=None):
+def row_html(name, poses, row, found, src_of, every=None, after=False):
     """One screen, one row: every pose laid out at true relative scale and aligned along a
     common bottom edge. A contact sheet, because the job is picking the bad frame out of a
     set, and anything that shows one pose at a time hides the comparison that does it."""
@@ -472,30 +472,29 @@ def row_html(name, poses, row, found, src_of, every=None):
     warn = bool(status) and ("못" in status or "비었" in status)
     seen = verdict_of(row)
 
-    def note_html(item):
+    # Every note is written once, in the margin, and numbered. Repeating it under each shot
+    # it names filled a row with the same two sentences four times over. The number is what
+    # pairs a note with its shots, so one copy still says which pictures it is about; with a
+    # single finding there is nothing to pair and the number is dropped.
+    numbered = [] if after else list(enumerate(found, 1))
+    many = len(numbered) > 1
+
+    def note_html(n, item):
         """What is wrong and, on the next line, which way to go. The reader of this page is
         the person who will open the file, and a note that only names the fault sends them
         back to work it out again."""
         what = (item.get("무엇이") or "").strip()
+        if not what:
+            return ""
         fix = (item.get("수정") or "").strip()
-        return f"<li><b>{e(what)}</b>{f'<span>{e(fix)}</span>' if fix else ''}</li>" if what else ""
+        tag = f"<i>{n}</i>" if many else ""
+        return f"<li>{tag}<b>{e(what)}</b>{f'<span>{e(fix)}</span>' if fix else ''}</li>"
 
-    # Each note sits under the shot it is about, repeated when it names more than one pose.
-    # A note in the margin with a ring to connect it reads fine with one finding and stops
-    # working with two: the reader has two sentences, two ringed shots and no pairing.
-    at = aimed(found)
-    loose = [
-        item
-        for item in found
-        if not any(
-            want <= set(pose.lower().split("-"))
-            for want in aimed([item])
-            for pose in poses
-        )
-    ]
-    # Only the ones no shot claimed. Left here they would be said twice; dropped they would
-    # be lost, and a finding whose pose was mistyped is exactly the one worth seeing.
-    why = f"<ul class='why'>{''.join(note_html(i) for i in loose)}</ul>" if loose else ""
+    why = (
+        f"<ul class='why'>{''.join(note_html(n, i) for n, i in numbered)}</ul>"
+        if numbered
+        else ""
+    )
 
     # A pose this screen never reported, drawn as an empty frame at the size the others had.
     # Dropping it would close the gap up and the row would read as a complete set, which is
@@ -538,32 +537,47 @@ def row_html(name, poses, row, found, src_of, every=None):
         )
         bar = f"<dl>{facts}</dl>" if facts else ""
         tokens = set(pose.lower().split("-"))
-        mine = [i for i in found if any(want <= tokens for want in aimed([i]))]
-        said = "".join(note_html(i) for i in mine)
+        # A plain iPhone is a control, not a subject. It answers whether the screen already
+        # looked like this, so a Duo finding never points at it and it never takes a ring.
+        mine = [] if pose.startswith("phone-") else [
+            i for i in found if any(want <= tokens for want in aimed([i]))
+        ]
+        said = (
+            f"<p class='tags'>{''.join(f'<i>{n}</i>' for n, i in numbered if i in mine)}</p>"
+            if mine and many
+            else ""
+        )
         hit = " hit" if mine else ""
-        frames.append(
+        frames.append((pose,
             f'<figure class="cell{hit}" style="width:{max(w, 112)}px">{shot}'
             f'<div class="meta">'
             f'<figcaption><b>{e(state)}</b><span>{e(turn)}</span></figcaption>'
             # An empty frame reads as a blank screen unless it says otherwise, and a blank
             # screen is a finding while a missing shot is an unanswered question.
             + ("" if src else f"<p class='absent'>{t('Not shot', '안 찍힘')}</p>")
-            + (f"<ul class='why'>{said}</ul>" if said else "")
+            + said
             + f"{bar}"
             f'<button type="button" class="copy" data-copy="{e(copy_block(name, pose, f, row))}"'
             f" data-done-en='Copied' data-done-ko='복사됨'>"
             f"{t('Copy', '복사')}</button></div></figure>"
-        )
+        ))
 
+    duo = [f for p_, f in frames if not p_.startswith("phone-")]
+    phone = [f for p_, f in frames if p_.startswith("phone-")]
+    # The phone sits in its own strip under the Duo poses. Standing it among them put a
+    # device that cannot show the fault in the middle of the set that does.
+    strips = f'<div class="strip">{"".join(duo)}</div>' + (
+        f'<div class="strip phone">{"".join(phone)}</div>' if phone else ""
+    )
     return (
-        f'<div class="row {seen[0] if seen else ""}" data-name="{e(name.lower())}">'
+        f'<div class="row {seen[0] if seen and not after else ""}" data-name="{e(name.lower())}">'
         f'<div class="who">'
-        + (f'<p class="verdict {seen[0]}">{t(seen[1], seen[2])}</p>' if seen else "")
+        + (f'<p class="verdict {seen[0]}">{t(seen[1], seen[2])}</p>' if seen and not after else "")
         + f"<h3>{e(name)}</h3>"
         + (f'<p class="path" title="{e(path)}">{e(tail(path))}</p>' if path else "")
         + why
         + (f'<p class="flag">{e(status)}</p>' if warn else "")
-        + f'</div><div class="strip">{"".join(frames)}</div></div>'
+        + f'</div><div class="sheets">{strips}</div></div>'
     )
 
 
@@ -655,14 +669,17 @@ def main(argv):
                 return link
             return embed(folder / image, scratch, cache) or link
 
-        def sheet(per_screen, sizes):
+        def sheet(per_screen, sizes, after=False):
             """One contact sheet. Called once for what was shot before the fix and once for
             what was shot after, so the two never mix in a row: a reader comparing them has
-            to be able to say which state a picture is in."""
+            to be able to say which state a picture is in. The after sheet carries the rings
+            and nothing else: the verdict and the notes belong to the shots above it, and
+            copied down they say a screen is still broken after it was fixed."""
             out = []
             for group in sorted(groups, key=lambda g: (g == "", g)):
                 made = "".join(
-                    row_html(n, per_screen[n], rows.get(n, {}), found.get(n, []), src_of, sizes)
+                    row_html(n, per_screen[n], rows.get(n, {}), found.get(n, []), src_of,
+                             sizes, after)
                     for n in sorted(groups[group], key=lambda n: (rank_of(rows.get(n, {})), n))
                     if n in per_screen
                 )
@@ -677,7 +694,7 @@ def main(argv):
                 "<section class='after'>"
                 f"<h2>{t('After the fix', '수정 후')}</h2>"
                 f"<p class='note'>{t('Shot again after the change. The rings point at the same poses, so the question is whether they still show anything.', '고친 뒤 다시 찍었다. 테두리는 같은 자세를 가리키니 거기에 아직 뭔가 보이는지만 보면 된다.')}</p>"
-                f"{sheet(after, after_windows)}</section>"
+                f"{sheet(after, after_windows, True)}</section>"
             )
 
     images = sum(1 for v in list(screens.values()) + list(after.values())
