@@ -191,10 +191,17 @@ def embed(png, scratch, cache):
     """A downscaled copy of the shot as a data URI. The originals are 3x device pixels and
     run to tens of megabytes together, which no one wants in one file; at twice the drawn
     size the page stays sharp and stays sendable. Falls back to the plain path when the
-    resampler is unavailable, so a missing tool costs quality and not the page."""
-    if png.name in cache:
-        return cache[png.name]
-    small = scratch / png.name
+    resampler is unavailable, so a missing tool costs quality and not the page.
+
+    Keyed by folder and name together. The four shot folders hold the same file names on
+    purpose, because the harness names a pose after the window it measured and a plain
+    iPhone reports the same portrait as the open Duo; keying on the name alone served
+    whichever folder was read first to all of them, which put the phone's picture in the
+    Duo's cell and would have put the before shot in the after section."""
+    key = f"{png.parent.name}/{png.name}"
+    if key in cache:
+        return cache[key]
+    small = scratch / key.replace("/", "__")
     try:
         subprocess.run(
             ["sips", "-Z", str(EMBED), str(png), "--out", str(small)],
@@ -203,7 +210,7 @@ def embed(png, scratch, cache):
         uri = "data:image/png;base64," + base64.b64encode(small.read_bytes()).decode()
     except (OSError, subprocess.SubprocessError):
         uri = ""
-    cache[png.name] = uri
+    cache[key] = uri
     return uri
 
 
