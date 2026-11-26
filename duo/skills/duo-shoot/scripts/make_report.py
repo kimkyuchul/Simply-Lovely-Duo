@@ -2,6 +2,7 @@
 """Lay the shots out as one page, a card per screen with its poses behind chips.
 
     make_report.py <shots-dir> [--phone <dir>] [--after <dir>] [--phone-after <dir>]
+                   [--no-open]
                    [--map <screens.md>] [--findings <findings.md>]
                    [--out <report.html>] [--title <name>] [--env <text>] [--link]
 
@@ -731,8 +732,32 @@ def main(argv):
         f"<script>{asset('report.js')}</script>",
         encoding="utf-8",
     )
+    # Counted per sheet, not in one total. The four folders are the whole point of the
+    # layout and an empty one is the mistake worth seeing: a run that re-shot over the
+    # before pictures, or one that forgot to pass --after, both show up here as a zero
+    # and nowhere else.
+    def rows(per_screen):
+        return sum(1 for v in per_screen.values() if any(f.get("image") for f in v.values()))
+
+    def pose_rows(per_screen, phone):
+        got = 0
+        for v in per_screen.values():
+            for pose, f in v.items():
+                if f.get("image") and pose.startswith("phone-") == phone:
+                    got += 1
+        return got
+
     print(f"화면 {len(screens)} · 자세 {len(poses)} · 사진 {images}")
+    print(
+        f"수정 전 듀오 {pose_rows(screens, False)} · iPhone {pose_rows(screens, True)}"
+        f" · 수정 후 듀오 {pose_rows(after, False)} · iPhone {pose_rows(after, True)}"
+    )
+    if not after:
+        print("수정 후 없음. 고친 뒤라면 --after 와 --phone-after 를 준다")
     print(f"wrote {out}")
+    if "--no-open" not in argv:
+        subprocess.run(["open", str(out)], capture_output=True)
+        print("열었다")
     return 0
 
 

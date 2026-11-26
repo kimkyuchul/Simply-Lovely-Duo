@@ -225,8 +225,8 @@ python3 <duo-scan>/scripts/scan_code.py <레포> --uses <그 이름>
 
 ## 6. 다시 찍어 보인다
 
-[duo-shoot](../duo-shoot/SKILL.md) 으로 다시 훑는다. **고치기 전 사진을 덮지 않는다.** 새 폴더에
-받고 보고서가 둘 다 읽어 **`수정 후` 섹션을 따로** 세운다.
+[duo-shoot](../duo-shoot/SKILL.md) 으로 다시 훑는다. **고치기 전 사진을 덮지 않는다.**
+`pull_pose.py` 의 받는 곳을 새 폴더로 준다.
 
 ```
 .duo/shots        듀오, 고치기 전        .duo/after        듀오, 고친 뒤
@@ -234,12 +234,25 @@ python3 <duo-scan>/scripts/scan_code.py <레포> --uses <그 이름>
 ```
 
 ```bash
+python3 <duo-shoot>/scripts/pull_pose.py <UDID> <번들 id> .duo/after --launch
+python3 <duo-shoot>/scripts/pull_pose.py <iPhone UDID> <번들 id> .duo/phone-after --launch
+
 python3 <duo-shoot>/scripts/make_report.py .duo/shots \
   --phone .duo/phone --after .duo/after --phone-after .duo/phone-after
 ```
 
+**`.duo/shots` 로 다시 받으면 비교할 것이 없어진다.** 고치기 전이 사라지고 보고서는 전후가
+같다고 말하게 된다. 되돌릴 방법도 없다.
+
+**확인은 마지막 줄에 찍힌다.** 네 수가 다 0 이 아니어야 한다.
+
+```
+수정 전 듀오 45 · iPhone 9 · 수정 후 듀오 45 · iPhone 9
+```
+
 **섞지 않는 이유는 하나다.** 한 행에 전후가 같이 서면 어느 사진이 어느 상태인지 말할 수 없다.
-섹션이 갈려 있어야 "여기서는 보이고 저기서는 안 보인다" 가 성립한다.
+섹션이 갈려 있어야 "여기서는 보이고 저기서는 안 보인다" 가 성립한다. 보고서가 `수정 후` 를
+**아래에 따로** 세우고, 테두리는 같은 자세를 가리킨다.
 
 **보통 iPhone 도 전후 다 찍는다.** 고치는 것은 **기기를 묻지 않는다.** 그게 분기가 필요 없는
 이유이자, 듀오만 바뀔 거라고 생각하면 안 되는 이유다. 후만 찍으면 **"원래 그랬나" 를 답할 수

@@ -146,9 +146,17 @@ xcrun simctl privacy <UDID> grant all <번들 id>
 사진 수십 장을 경로로 넘기면 아무도 안 연다. 한 장으로 묶는다.
 
 ```bash
-python3 scripts/make_report.py .duo/shots \
+python3 scripts/make_report.py .duo/shots --phone .duo/phone \
   --env "<duo-build 가 출력한 Xcode 버전 · 런타임 · 시뮬 이름>"
-open .duo/report.html
+```
+
+**스크립트가 다 만들고 열어 준다.** 경로만 말하면 아무도 안 연다. 열지 말아야 할 때만
+`--no-open` 을 붙인다.
+
+마지막 줄에 **시트별 장 수**가 찍힌다. **0 이 보이면 그 시트가 비었다는 뜻**이다.
+
+```
+수정 전 듀오 45 · iPhone 9 · 수정 후 듀오 0 · iPhone 0
 ```
 
 이미 쓰여 있는 것만 읽어 합친다. 기기도 시뮬도 안 건드리니 **보고서만 다시 만드는 데는 이 한
