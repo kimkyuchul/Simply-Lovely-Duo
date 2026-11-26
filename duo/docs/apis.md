@@ -99,9 +99,19 @@ SwiftUI 짝.
 | `UIOverlayArrangement` · `OverlayArrangementViewStyle` · `overlayArrangementEdge` 등 | 둘 다 | 배경 위에 띄우기 |
 | `NavigationSplitView` · `UISplitViewController` | SwiftUI / UIKit | 넓은 화면에 계층을 한 단 더. **Apple 지침이지만 최소 대응이 아니다** |
 
-## 이름만으로 모양이 안 나오는 것
+## 쓰는 모양은 레시피에
 
-나머지는 헤더를 보면 된다. 여기 여섯은 **짝이 안 보여서** 적는다.
+짝이 안 보이는 이름들의 코드 모양은 [duo-fix](../skills/duo-fix/SKILL.md) 의 레퍼런스에 있다.
+**여기는 이름을 찾는 표이고, 거기는 쓰는 법이다.**
+
+| 무엇을 쓸 때 | |
+| --- | --- |
+| 바, 항목, 넘침, 압축, 세로 바 끄기 | [bars.md](../skills/duo-fix/references/bars.md) |
+| 인셋, `adjustedContentInset`, 컬렉션뷰 무효화 | [safe-area.md](../skills/duo-fix/references/safe-area.md) |
+| 폭 상한, `readableContentGuide`, 그리드 열 수 | [width.md](../skills/duo-fix/references/width.md) |
+| 시트, 다이얼로그, `reservedRegions` 로 자리 잡기 | [presentation.md](../skills/duo-fix/references/presentation.md) |
+
+둘만 여기 둔다. **읽는 쪽**이라 고치는 일과 상관없이 쓰인다.
 
 바가 설 변을 읽기. 27.1 아래로 내려가는 앱은 **읽는 줄만** 감싼다. 감싸는 것은 가용성이지
 동작 분기가 아니다.
@@ -133,52 +143,6 @@ registerForTraitChanges(
 이미 배열에 들어 있으면 더해도 달라지는 것이 없다.
 
 **핸들러가 불렸다고 변이 바뀐 것은 아니다.** 헤더가 그렇게 적는다. 읽어서 비교한다.
-
-뒤로·닫기를 세로 축 맨 위로. UIKit 은 **두 줄이 한 짝**이다.
-
-```swift
-// SwiftUI
-.toolbar { ToolbarItem(placement: .cancellationAction) { ... } }
-
-// UIKit
-navigationItem.leftItemsSupplementBackButton = false
-navigationItem.leadingItemGroups = [UIBarButtonItemGroup(...)]
-```
-
-그 화면만 세로 바를 안 쓰기. 한쪽은 수식어, **다른 쪽은 override** 다.
-
-```swift
-// SwiftUI
-NavigationStack { ContentView().toolbarVerticalBehavior(.disabled) }
-
-// UIKit
-override var preferredVerticalBarBehavior: UIVerticalBarBehavior { .disabled }
-```
-
-늘 넘침 메뉴에 둘 동작. UIKit 은 **`UIDeferredMenuElement` 로 감싼다.**
-
-```swift
-// SwiftUI
-.toolbar { ToolbarOverflowMenu { Button("Scan") { ... } } }
-
-// UIKit
-navigationItem.additionalOverflowItems = UIDeferredMenuElement({ provider in
-    provider(self.persistentOverflowItems())
-})
-```
-
-힌지 띠를 읽기. **기본은 활성인 것만** 오고, 비활성까지 보려면 옵션을 준다.
-
-```swift
-// SwiftUI
-GeometryReader { proxy in
-    let regions = proxy.reservedRegions(kind: .division, options: .includeInactive)
-    let frames = regions.map(\.frame)
-}
-
-// UIKit
-let frames = view.reservedRegions(kind: .division).map(\.frame)
-```
 
 ## 여기 없는 것
 
