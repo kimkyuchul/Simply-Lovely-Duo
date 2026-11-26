@@ -117,15 +117,7 @@ section > h2 { font-size:13px; font-weight:400; color:var(--quiet); letter-spaci
    already looked like this, so it stands apart and never takes a ring. */
 .sheets { display:grid; gap:18px; min-width:0; }
 .strip.phone { border-top:1px dashed var(--rule); padding-top:16px; }
-/* One picture of the whole display per pose. Every other image on the page is drawn from
-   the app's window, so this row is the only place the status bar appears at all. */
-.whole { margin-top:56px; padding-top:34px; border-top:1px solid var(--rule); }
-.whole > h2 { font-size:13px; font-weight:400; color:var(--quiet); margin:0 0 4px; }
 .note { font-size:12px; color:var(--quiet); margin:0 0 16px; max-width:56ch; }
-/* Sized by the picture rather than to scale: these are a reference for what the system
-   draws, not another frame in the comparison the sheet above is making. */
-.whole .strip { display:flex; gap:20px; align-items:flex-start; }
-.whole .shot { align-self:auto; }
 
 /* The counts, kept at the foot. The sheet above is for looking; this is for deciding what
    to work on first, which is a question nobody has until they have read some of it. */
