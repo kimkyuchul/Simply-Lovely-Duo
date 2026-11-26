@@ -483,7 +483,7 @@ def row_html(name, poses, row, found, src_of, every=None, after=False):
         """What is wrong and, on the next line, which way to go. The reader of this page is
         the person who will open the file, and a note that only names the fault sends them
         back to work it out again."""
-        what = (item.get("무엇이") or "").strip()
+        what = (item.get("원인") or item.get("무엇이") or "").strip()
         if not what:
             return ""
         fix = (item.get("수정") or "").strip()

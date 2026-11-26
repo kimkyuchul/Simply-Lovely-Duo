@@ -74,16 +74,17 @@ python3 scripts/pull_pose.py <UDID> <번들 id> .duo/shots            # 끝나�
 
 ### 보통 iPhone 으로도 한 번 찍는다
 
-**폭으로 거는 대응은 기기를 묻지 않는다.** 가로 iPhone 은 844pt 라 듀오 내부 세로(669)보다
-넓고, 듀오용 수정이 거기에도 걸린다. 그래서 **듀오만 찍으면 무엇이 바뀌었는지 절반만 안다.**
+**듀오용 수정은 기기를 묻지 않는다.** 바를 옮기고 인셋을 바꾸면 보통 iPhone 에서도 그대로
+걸린다. 그래서 **듀오만 찍으면 무엇이 바뀌었는지 절반만 안다.**
 
-보통 iPhone 시뮬에 같은 하네스를 띄우고 **세로와 가로 둘**을 찍는다. 받는 곳은 `.duo/phone` 이다.
+보통 iPhone 시뮬에 같은 하네스를 띄우고 **세로 한 장**을 찍는다. 받는 곳은 `.duo/phone` 이다.
 
 ```bash
 python3 scripts/pull_pose.py <iPhone UDID> <번들 id> .duo/phone --launch
-orientation landscape-left
-python3 scripts/pull_pose.py <iPhone UDID> <번들 id> .duo/phone
 ```
+
+**가로는 안 찍는다.** 자세가 늘면 찍는 시간도 보고서 폭도 같이 는다. 세로 한 장이 답하는
+질문은 **"보통 기기에서 달라진 것이 있나"** 하나고, 그거면 된다.
 
 **폴더를 나누는 이유가 있다.** 하네스는 창 크기로 자세 이름을 짓는데, 보통 iPhone 도 세로가
 852pt 라 듀오와 같은 `inner-portrait` 로 찍힌다. 섞으면 서로 덮는다. 보고서가 읽을 때
