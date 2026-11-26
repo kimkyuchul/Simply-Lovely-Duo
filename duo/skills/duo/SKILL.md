@@ -20,13 +20,17 @@ disable-model-invocation: true
 | --- | --- | --- | --- |
 | 1 | [duo-build](../duo-build/SKILL.md) | 맥이 되나, 레포가 서나 | 판정 |
 | 2 | [duo-map](../duo-map/SKILL.md) | 어디서 작업하나 | 호스트 표 |
-| 3 | **여기** | 어디를 어디까지 | 사용자의 선택 |
-| 4 | [duo-stage](../duo-stage/SKILL.md) | 화면을 세울 수 있나 | `.duo/screens.md`, 레포 변경 |
-| 5 | [duo-shoot](../duo-shoot/SKILL.md) | 자세마다 어떻게 보이나 | 사진, `.duo/report.html` |
-| 6 | [duo-judge](../duo-judge/SKILL.md) | 무엇이 듀오 탓인가 | `.duo/findings.md` |
-| 7 | [duo-fix](../duo-fix/SKILL.md) | 어디를 고치면 되나 | diff, `.duo/plan.md`, 전후 사진 |
+| 3 | [duo-scan](../duo-scan/SKILL.md) | **코드에 무엇이 위험한가** | `.duo/scan.md` |
+| 4 | **여기** | 어디를 어디까지 | 사용자의 선택 |
+| 5 | [duo-stage](../duo-stage/SKILL.md) | 화면을 세울 수 있나 | `.duo/screens.md`, 레포 변경 |
+| 6 | [duo-shoot](../duo-shoot/SKILL.md) | 자세마다 어떻게 보이나 | 사진, `.duo/report.html` |
+| 7 | [duo-judge](../duo-judge/SKILL.md) | 무엇이 듀오 탓인가 | `.duo/findings.md` |
+| 8 | [duo-fix](../duo-fix/SKILL.md) | 어디를 고치면 되나 | diff, `.duo/plan.md`, 전후 사진 |
 
-1 과 2 의 결과를 **제목을 붙여 나눠서** 낸다. 한 덩어리로 흘려보내면 어느 줄이 어느 질문의
+**3 은 사진이 못 보는 쪽이다.** 레포를 안 바꾸고 찍기 전에 도니, 범위가 `구조만` 이어도
+손에 남는 것이 생긴다.
+
+1 과 2 와 3 의 결과를 **제목을 붙여 나눠서** 낸다. 한 덩어리로 흘려보내면 어느 줄이 어느 질문의
 답인지 알 수 없다. 특히 업로드가 막히는 사실이 열 줄짜리 표 뒤에 붙으면 묻힌다.
 
 1 에서 런타임이 없어도 **2 로 간다.** 구조 파악은 런타임과 무관하다. 나중에 못 띄운다는 것만
@@ -34,7 +38,7 @@ disable-model-invocation: true
 
 ---
 
-## 3. 묻는다
+## 4. 묻는다
 
 **이 단계만 이 파일의 것이다.** 범위를 대신 정하지 않는다. 어느 모듈이 중요한지는 코드에 안
 적혀 있고, 레포를 고칠지 말지는 더더욱 그렇다.
@@ -57,7 +61,7 @@ disable-model-invocation: true
 
 | | 손에 남는 것 | 레포를 바꾸나 |
 | --- | --- | --- |
-| **구조만** (기본) | 2 의 표. 사진도 보고서도 없다 | 아니다 |
+| **구조만** (기본) | 2 의 표와 **3 의 스캔 발견**. 사진도 보고서도 없다 | 아니다 |
 | 보고서까지 | 모든 자세로 찍고 판정해 **`.duo/report.html` 한 장**. 사진이 그 안에 들어 있어 그대로 보낼 수 있다 | **파일 둘 + 한 줄** |
 | 고치기까지 | 보고서 + **지점을 세어 고치고 다시 찍기** | **레이아웃 코드.** 커밋은 안 한다 |
 
