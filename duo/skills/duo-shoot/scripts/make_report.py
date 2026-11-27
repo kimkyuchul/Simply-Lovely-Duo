@@ -479,7 +479,7 @@ def row_html(name, poses, row, found, src_of, every=None, fixed=False):
         if fixed:
             mark = t("Fixed", "고침") if done else t("Open", "남음")
             cls = " done" if done else ""
-            return f"<li class='was{cls}'>{tag}<b>{e(mark)}</b><span>{e(what)}</span></li>"
+            return f"<li class='was{cls}'>{tag}<b>{mark}</b><span>{e(what)}</span></li>"
         fix = (item.get("수정") or "").strip()
         return f"<li>{tag}<b>{e(what)}</b>{f'<span>{e(fix)}</span>' if fix else ''}</li>"
 
@@ -678,11 +678,17 @@ def main(argv):
 
         body = []
         if fixed:
+            # The counts are the first thing anyone wants from this page, and until now they
+            # were printed to a terminal the person who opens the file never saw.
+            shut = sum(1 for v in found.values() for i in v if "고침" in (i.get("결과") or ""))
+            whole = sum(len(v) for v in found.values())
             body.append(
                 "<p class='note state'>"
-                + t("Shot after the fix. A finding the fix closed is quiet here and has lost "
+                f"<b class='closed'>{t('Fixed', '고침')} {shut}</b>"
+                f"<b class='rest'>{t('Open', '남음')} {whole - shut}</b>"
+                + t("Shot after the fix. A finding the fix closed is green here and has lost "
                     "its ring; one still open keeps both.",
-                    "고친 뒤 찍었다. 고쳐진 발견은 조용하고 테두리가 없다. 남은 것만 둘 다 들고 있다.")
+                    "고친 뒤 찍었다. 고쳐진 발견은 초록이고 테두리가 없다. 남은 것만 둘 다 들고 있다.")
                 + "</p>"
             )
         body.append(sheet())
@@ -692,13 +698,15 @@ def main(argv):
     out.write_text(
         "<!doctype html><html lang='en' data-lang='en'><meta charset='utf-8'>"
         "<meta name='viewport' content='width=device-width,initial-scale=1'>"
-        f"<title>{html.escape(title)} Duo</title>"
+        f"<title>{html.escape(title)} Duo{' after the fix' if fixed else ''}</title>"
         f"<style>{asset('report.css')}</style>"
         "<div class='masthead'><div class='lang'>"
         "<button type='button' data-lang='en' aria-pressed='true'>EN</button>"
         "<button type='button' data-lang='ko' aria-pressed='false'>한국어</button></div>"
         f"<button type='button' class='print'>{t('Print', '인쇄')}</button>"
-        f"<h1>{html.escape(title)} {t('Duo report', '듀오 보고서')}</h1>"
+        f"<h1>{html.escape(title)} "
+        f"{t('Duo report', '듀오 보고서') if not fixed else t('Duo report after the fix', '듀오 보고서 · 고친 뒤')}"
+        "</h1>"
         f"<p class='count'>{when}</p>"
         f"{where_html}"
         f"{summary(screens, groups, images)}"

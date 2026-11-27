@@ -141,6 +141,10 @@ def main():
         # was served to all of them, and a 402x874 phone shot filled a 669x951 cell.
         bad += check("phone window drawn", "402 × 874" in before, True)
         bad += check("duo window drawn", "669 × 951" in before, True)
+        # Two pages with the same title are two pages nobody can tell apart in a tab strip.
+        # The phrase also lives in an inlined CSS comment, so the tag itself is the check.
+        bad += check("before is not labelled after",
+                     count(before, r"after the fix</title>"), 0)
 
         after, said = build(root, "after", "--phone", "phone-after", "--fixed")
 
@@ -152,6 +156,22 @@ def main():
         bad += check("open finding kept", count(after, r"class='was'"), 1)
         bad += check("after says so", count(after, r"class='note state'"), 1)
         bad += check("tail counts the close", "고침 1 · 남음 1" in said, True)
+        bad += check("after is labelled in the tab", "<title>" in after
+                     and "after the fix</title>" in after, True)
+        bad += check("after is labelled in the heading",
+                     count(after, r"Duo report after the fix"), 1)
+        # The counts were printed to a terminal the reader of the file never saw.
+        bad += check("after counts on the page", count(after, r"class='closed'>.*?1</b>"), 1)
+        bad += check("after counts what is left", count(after, r"class='rest'>.*?1</b>"), 1)
+        # t() returns markup. Escaping it printed <span lang='en'> as words on the page.
+        bad += check("result word is not escaped", count(after, r"&lt;span lang"), 0)
+        bad += check("result word is rendered",
+                     count(after, r"<b><span lang='en'>Fixed</span>"), 1)
+        # A bilingual pair is two spans, and the note's own sentence is a span too. Unscoped,
+        # the pair inside the b took the sentence's grey, its arrow and its line break.
+        css = (HERE / "report.css").read_text()
+        bad += check("note sentence styled by child only",
+                     count(css, r"\n\.why span"), 0)
 
         # A renamed column must not read as empty: the cause was 무엇이 before it was 원인.
         (root / "findings.md").write_text(

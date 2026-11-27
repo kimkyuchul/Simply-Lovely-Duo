@@ -6,7 +6,7 @@
 :root {
   color-scheme:light;
   --paper:#fff; --ink:#1d1d1f; --quiet:#86868b; --rule:#d2d2d7;
-  --tint:#0071e3; --flag:#b25000; --bad:#d70015; --edge:rgba(0,0,0,.14);
+  --tint:#0071e3; --flag:#b25000; --bad:#d70015; --good:#248a3d; --edge:rgba(0,0,0,.14);
 }
 * { box-sizing:border-box; }
 body { margin:0; background:var(--paper); color:var(--ink);
@@ -94,9 +94,9 @@ section > h2 { font-size:13px; font-weight:400; color:var(--quiet); letter-spaci
 .who > .why { margin-top:9px; }
 .why li + li { margin-top:8px; }
 .why b { display:block; font-weight:500; color:var(--ink); }
-.why span { display:block; color:var(--quiet); margin-top:1px; padding-left:13px;
-            text-indent:-13px; }
-.why span::before { content:"→\00a0"; }
+.why li > span { display:block; color:var(--quiet); margin-top:1px; padding-left:13px;
+                 text-indent:-13px; }
+.why li > span::before { content:"→\00a0"; }
 /* The number is the only thing pairing a note with the shots it names, now that the note is
    written once instead of under every one of them. */
 .why i, .tags i { font-style:normal; font-variant-numeric:tabular-nums; font-size:10.5px;
@@ -108,10 +108,13 @@ section > h2 { font-size:13px; font-weight:400; color:var(--quiet); letter-spaci
    fault, so a closed one can go quiet without being hidden: it is the evidence that the work
    happened. The open ones keep the page's one colour. */
 .why li.was b { color:var(--mark); }
-.why li.was.done b { color:var(--quiet); font-weight:400; }
-.why li.was.done span { color:var(--quiet); }
+.why li.was.done b { color:var(--good); }
+.why li.was.done > span { color:var(--quiet); }
 .why li.was.done i { background:var(--rule); }
 .note.state { margin:0 0 20px; }
+.note.state b { font-weight:600; margin-right:14px; }
+.note.state b.closed { color:var(--good); }
+.note.state b.rest { color:var(--bad); }
 /* Ringed rather than tinted: a colour cast over a screenshot is the one thing this page
    must never do, since telling a real rendering fault from an artefact is the whole job.
    Drawn inside the shot and not around it, because the strip scrolls and anything painted
