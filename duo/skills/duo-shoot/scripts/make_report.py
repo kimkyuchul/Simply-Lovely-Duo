@@ -191,14 +191,21 @@ def group_of(row):
 
 
 BOX = 300  # the longest side any pose is drawn at
-EMBED = BOX * 2  # and twice that embedded, so the page is sharp on a retina display
+# Sized for the lightbox and not for the thumbnail. Clicking a shot blows it up to most of
+# the window, which on a retina screen asks for around 1400 device pixels, so a copy cut to
+# twice the 300px box was being stretched two and a half times and every zoom looked soft.
+EMBED = 1600
+QUALITY = "80"
 
 
 def embed(png, scratch, cache):
     """A downscaled copy of the shot as a data URI. The originals are 3x device pixels and
-    run to tens of megabytes together, which no one wants in one file; at twice the drawn
-    size the page stays sharp and stays sendable. Falls back to the plain path when the
-    resampler is unavailable, so a missing tool costs quality and not the page.
+    run to tens of megabytes together, which no one wants in one file. JPEG rather than PNG,
+    because the size this needs is set by the lightbox: as PNG the same page runs past
+    fifteen megabytes, and on a screenshot downscaled from 3x there is nothing left to see
+    of the compression. The originals on disk are untouched, and --link points at them when
+    the exact pixels matter. Falls back to the plain path when the resampler is
+    unavailable, so a missing tool costs quality and not the page.
 
     Keyed by folder and name together. The four shot folders hold the same file names on
     purpose, because the harness names a pose after the window it measured and a plain
@@ -208,13 +215,14 @@ def embed(png, scratch, cache):
     key = f"{png.parent.name}/{png.name}"
     if key in cache:
         return cache[key]
-    small = scratch / key.replace("/", "__")
+    small = scratch / (key.replace("/", "__") + ".jpg")
     try:
         subprocess.run(
-            ["sips", "-Z", str(EMBED), str(png), "--out", str(small)],
+            ["sips", "-Z", str(EMBED), "-s", "format", "jpeg",
+             "-s", "formatOptions", QUALITY, str(png), "--out", str(small)],
             check=True, capture_output=True, timeout=60,
         )
-        uri = "data:image/png;base64," + base64.b64encode(small.read_bytes()).decode()
+        uri = "data:image/jpeg;base64," + base64.b64encode(small.read_bytes()).decode()
     except (OSError, subprocess.SubprocessError):
         uri = ""
     cache[key] = uri

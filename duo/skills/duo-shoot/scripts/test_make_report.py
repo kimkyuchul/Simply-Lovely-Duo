@@ -199,6 +199,10 @@ def main():
             for folder in ("shots", "phone"):
                 mod.embed(root / folder / "inner-portrait-alpha.png", Path(scratch), cache)
         bad += check("embed keyed by folder and name", len(cache), 2)
+        # Sized and encoded for the lightbox, which blows a shot up to most of the window.
+        bad += check("embedded copy is sized for the zoom", mod.EMBED >= 1400, True)
+        bad += check("embedded copy is jpeg",
+                     all(u.startswith("data:image/jpeg") for u in cache.values() if u), True)
 
         # Nothing judged yet: the first report after shooting carries no verdicts at all.
         (root / "screens.md").unlink()
