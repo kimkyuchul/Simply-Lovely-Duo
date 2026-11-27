@@ -36,10 +36,10 @@ API 이름은 [../../docs/apis.md](../../docs/apis.md) 에서 찾고 **쓰기 �
 **judge 가 원인에 이름을 적어 뒀다.** 세어서 찾는 것이 아니라 **같은 이름을 모으는 것**이다.
 
 ```
-location-detail  Vertical controls  JumakNavigationBar 를 뷰로 그린다
-app-info         Vertical controls  JumakNavigationBar 를 뷰로 그린다
-inquiry          Vertical controls  JumakNavigationBar 를 뷰로 그린다
-                                    ↑ 이름이 셋이면 이미 지점이다
+<화면 a>   Vertical controls   TitleBarView 를 뷰로 그린다
+<화면 b>   Vertical controls   TitleBarView 를 뷰로 그린다
+<화면 c>   Vertical controls   TitleBarView 를 뷰로 그린다
+                               ↑ 이름이 셋이면 이미 지점이다
 ```
 
 **이름이 하나뿐이면 그 화면만 고친다.** 공용 지점이 없다는 답도 정당한 결과다.
@@ -315,6 +315,7 @@ python3 <duo-shoot>/scripts/make_report.py .duo/after \
 | | |
 | --- | --- |
 | 커밋 | diff 만 남긴다 |
+| **예시에 돌린 레포의 이름 쓰기** | 결과를 옮길 때 이름을 바꾼다. `<화면 a>` · `TitleBarView` 처럼. 남의 코드는 이 레포에 안 들어간다 |
 | 지점마다 멈추기 | 사용자가 시킬 때만 멈춘다 |
 | **고를 것을 목록으로 물어보기** | 판정과 1 이 이미 답해 둔 것이다. 끝내고 전후를 보여 준다 |
 | 갈래를 하나만 떠올리기 | 비교된 적 없는 설계가 된다 |

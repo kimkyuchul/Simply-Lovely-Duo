@@ -88,6 +88,9 @@ section > h2 { font-size:13px; font-weight:400; color:var(--quiet); letter-spaci
    so this is a list and not a sentence. */
 .why { font-size:12.5px; margin:0; padding:0; list-style:none; letter-spacing:-.003em;
        line-height:1.42; }
+/* A path or a symbol has no spaces to break at, so without this one long name pushes the
+   whole note out of its 248px column and over the first shot. */
+.why b, .why span { overflow-wrap:anywhere; }
 .who > .why { margin-top:9px; }
 .why li + li { margin-top:8px; }
 .why b { display:block; font-weight:500; color:var(--ink); }
