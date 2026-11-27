@@ -172,6 +172,10 @@ def main():
         css = (HERE / "report.css").read_text()
         bad += check("note sentence styled by child only",
                      count(css, r"\n\.why span"), 0)
+        # The frame around a shot is an outer shadow and the strip clips at its padding box,
+        # so with no side padding the first and last shot each lose one border.
+        bad += check("strip leaves room for the frame",
+                     count(css, r"\.strip \{[^}]*padding:1px 1px"), 1)
 
         # A renamed column must not read as empty: the cause was 무엇이 before it was 원인.
         (root / "findings.md").write_text(
