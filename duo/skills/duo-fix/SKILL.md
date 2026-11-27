@@ -204,6 +204,9 @@ python3 <duo-scan>/scripts/scan_code.py <레포> --uses <그 이름>
 
 **커밋하지 않는다.** 남의 레포에 코드를 쓴다. diff 만 남기고 되돌리기가 한 번이어야 한다.
 
+**어느 브랜치에 쓰는지 말한다.** [duo-stage](../duo-stage/SKILL.md) 가 `duo/<날짜-시각>` 으로
+옮겨 뒀다. 거기가 아니면 그 사실을 적는다.
+
 ### 쓰고 나서 셋을 본다
 
 보여 주기 전에 **내가 쓴 것을 읽고** 확인한다.
@@ -237,9 +240,19 @@ python3 <duo-scan>/scripts/scan_code.py <레포> --uses <그 이름>
 python3 <duo-shoot>/scripts/pull_pose.py <UDID> <번들 id> .duo/after --launch
 python3 <duo-shoot>/scripts/pull_pose.py <iPhone UDID> <번들 id> .duo/phone-after --launch
 
-python3 <duo-shoot>/scripts/make_report.py .duo/shots \
-  --phone .duo/phone --after .duo/after --phone-after .duo/phone-after
+python3 <duo-shoot>/scripts/make_report.py .duo/after \
+  --phone .duo/phone-after --fixed --out .duo/report-after.html
 ```
+
+**`--fixed` 를 빼면 안 된다.** 그게 있어야 `findings.md` 의 **`결과` 칸**을 읽는다. 없으면
+고치기 전과 **똑같은 테두리**를 그려서 아무것도 안 바뀐 것처럼 보인다.
+
+| `결과` 가 | 그 발견은 |
+| --- | --- |
+| `고침` | **테두리를 잃고** 글이 조용해진다 |
+| `남음` | 테두리와 글을 그대로 든다 |
+
+**테두리가 줄어드는 것이 진척이다.** 남은 테두리가 아직 볼 자리다.
 
 **`.duo/shots` 로 다시 받으면 비교할 것이 없어진다.** 고치기 전이 사라지고 보고서는 전후가
 같다고 말하게 된다. 되돌릴 방법도 없다.
@@ -251,8 +264,8 @@ python3 <duo-shoot>/scripts/make_report.py .duo/shots \
 ```
 
 **섞지 않는 이유는 하나다.** 한 행에 전후가 같이 서면 어느 사진이 어느 상태인지 말할 수 없다.
-섹션이 갈려 있어야 "여기서는 보이고 저기서는 안 보인다" 가 성립한다. 보고서가 `수정 후` 를
-**아래에 따로** 세우고, 테두리는 같은 자세를 가리킨다.
+**파일이 갈려 있어야** "여기서는 보이고 저기서는 안 보인다" 가 성립한다. 두 탭을 두고 오가면
+행이 겹쳐서 달라진 자세가 바로 튄다.
 
 **보통 iPhone 도 전후 다 찍는다.** 고치는 것은 **기기를 묻지 않는다.** 그게 분기가 필요 없는
 이유이자, 듀오만 바뀔 거라고 생각하면 안 되는 이유다. 후만 찍으면 **"원래 그랬나" 를 답할 수

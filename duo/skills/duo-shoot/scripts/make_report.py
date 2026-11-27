@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Lay the shots out as one page, a card per screen with its poses behind chips.
 
-    make_report.py <shots-dir> [--phone <dir>] [--after <dir>] [--phone-after <dir>]
-                   [--no-open]
+    make_report.py <shots-dir> [--phone <dir>] [--fixed] [--no-open]
                    [--map <screens.md>] [--findings <findings.md>]
                    [--out <report.html>] [--title <name>] [--env <text>] [--link]
 
@@ -10,8 +9,15 @@ Reads only what the sweep, the map and the judgment already wrote, so it collect
 judges nothing. Defaults: the map at <shots-dir>/../screens.md, the findings beside it, the
 page at <shots-dir>/../report.html. With no findings file every screen renders as before.
 
-Four folders at most, and only the first is required: the Duo before the fix, an ordinary
-iPhone before it, and the same two after. Whatever is given is what gets drawn.
+One sheet per file. Run it twice after a fix, once over the before folders and once over the
+after ones with --fixed, and compare by flipping between two tabs: the rows line up, so a
+pose that changed is the one that moves. One page holding both meant scrolling past every
+screen to reach its own after row, and a file carrying twice the pictures.
+
+--fixed says these shots were taken after the fix. The page then reads the findings' result
+column rather than restating the fault: a finding marked fixed loses its ring and goes quiet,
+one still open keeps both. Without it the after page would draw the same rings as the before
+page and look like nothing had happened.
 
 A row is a screen and every pose stands in it at once, bottom edges aligned, each drawn at
 its true size relative to the others. The job is picking the bad frame out of a set, which is
@@ -438,7 +444,7 @@ def tally(found, rows):
     )
 
 
-def row_html(name, poses, row, found, src_of, every=None, after=False):
+def row_html(name, poses, row, found, src_of, every=None, fixed=False):
     """One screen, one row: every pose laid out at true relative scale and aligned along a
     common bottom edge. A contact sheet, because the job is picking the bad frame out of a
     set, and anything that shows one pose at a time hides the comparison that does it."""
@@ -452,18 +458,29 @@ def row_html(name, poses, row, found, src_of, every=None, after=False):
     # it names filled a row with the same two sentences four times over. The number is what
     # pairs a note with its shots, so one copy still says which pictures it is about; with a
     # single finding there is nothing to pair and the number is dropped.
-    numbered = [] if after else list(enumerate(found, 1))
+    numbered = list(enumerate(found, 1))
     many = len(numbered) > 1
+
+    def closed(item):
+        """Whether the fix reports this finding as dealt with. Only consulted on the page
+        shot after the fix, where a finding still open is the only thing worth a ring."""
+        return "고침" in (item.get("결과") or "")
 
     def note_html(n, item):
         """What is wrong and, on the next line, which way to go. The reader of this page is
         the person who will open the file, and a note that only names the fault sends them
-        back to work it out again."""
+        back to work it out again. After the fix the fault is history, so the line leads with
+        what became of it."""
         what = (item.get("원인") or item.get("무엇이") or "").strip()
         if not what:
             return ""
-        fix = (item.get("수정") or "").strip()
+        done = fixed and closed(item)
         tag = f"<i>{n}</i>" if many else ""
+        if fixed:
+            mark = t("Fixed", "고침") if done else t("Open", "남음")
+            cls = " done" if done else ""
+            return f"<li class='was{cls}'>{tag}<b>{e(mark)}</b><span>{e(what)}</span></li>"
+        fix = (item.get("수정") or "").strip()
         return f"<li>{tag}<b>{e(what)}</b>{f'<span>{e(fix)}</span>' if fix else ''}</li>"
 
     why = (
@@ -515,8 +532,11 @@ def row_html(name, poses, row, found, src_of, every=None, after=False):
         tokens = set(pose.lower().split("-"))
         # A plain iPhone is a control, not a subject. It answers whether the screen already
         # looked like this, so a Duo finding never points at it and it never takes a ring.
+        # A finding the fix closed stops ringing its poses. Keeping the ring would say the
+        # screen is still broken, which is the one thing the page after a fix must not say.
         mine = [] if pose.startswith("phone-") else [
-            i for i in found if any(want <= tokens for want in aimed([i]))
+            i for i in found
+            if any(want <= tokens for want in aimed([i])) and not (fixed and closed(i))
         ]
         said = (
             f"<p class='tags'>{''.join(f'<i>{n}</i>' for n, i in numbered if i in mine)}</p>"
@@ -546,9 +566,9 @@ def row_html(name, poses, row, found, src_of, every=None, after=False):
         f'<div class="strip phone">{"".join(phone)}</div>' if phone else ""
     )
     return (
-        f'<div class="row {seen[0] if seen and not after else ""}" data-name="{e(name.lower())}">'
+        f'<div class="row {seen[0] if seen and not fixed else ""}" data-name="{e(name.lower())}">'
         f'<div class="who">'
-        + (f'<p class="verdict {seen[0]}">{t(seen[1], seen[2])}</p>' if seen and not after else "")
+        + (f'<p class="verdict {seen[0]}">{t(seen[1], seen[2])}</p>' if seen and not fixed else "")
         + f"<h3>{e(name)}</h3>"
         + (f'<p class="path" title="{e(path)}">{e(tail(path))}</p>' if path else "")
         + why
@@ -599,7 +619,8 @@ def main(argv):
     # An ordinary iPhone is shot too, because a width cap does not ask what device it is on
     # and the Duo is never the only thing that changed. Its shots live in their own folder
     # and take a prefix, since the harness would name its portrait the same as the Duo's.
-    phone, after_dir, phone_after = folder("--phone"), folder("--after"), folder("--phone-after")
+    phone = folder("--phone")
+    fixed = "--fixed" in argv
 
     screens = read_sweeps(shots)
     if phone:
@@ -607,17 +628,11 @@ def main(argv):
     if not screens:
         sys.exit(f"no sweep-*.txt in {shots}")
 
-    after = {}
-    if after_dir:
-        read_sweeps(after_dir, into=after)
-    if phone_after:
-        read_sweeps(phone_after, prefix="phone-", into=after)
-
     rows = read_map(map_path)
     found = read_findings(found_path)
 
     groups = {}
-    for name in list(screens) + [n for n in after if n not in screens]:
+    for name in screens:
         groups.setdefault(group_of(rows.get(name, {})), []).append(name)
 
     poses = sorted({p for v in screens.values() for p in v})
@@ -631,7 +646,7 @@ def main(argv):
                 out.setdefault(pose, f.get("window", ""))
         return out
 
-    windows, after_windows = sizes(screens), sizes(after)
+    windows = sizes(screens)
     cache = {}
     with tempfile.TemporaryDirectory() as tmp:
         scratch = Path(tmp)
@@ -645,36 +660,34 @@ def main(argv):
                 return link
             return embed(folder / image, scratch, cache) or link
 
-        def sheet(per_screen, sizes, after=False):
-            """One contact sheet. Called once for what was shot before the fix and once for
-            what was shot after, so the two never mix in a row: a reader comparing them has
-            to be able to say which state a picture is in. The after sheet carries the rings
-            and nothing else: the verdict and the notes belong to the shots above it, and
-            copied down they say a screen is still broken after it was fixed."""
+        def sheet():
+            """The contact sheet. One state per page, so a row never holds two pictures a
+            reader has to tell apart."""
             out = []
             for group in sorted(groups, key=lambda g: (g == "", g)):
                 made = "".join(
-                    row_html(n, per_screen[n], rows.get(n, {}), found.get(n, []), src_of,
-                             sizes, after)
+                    row_html(n, screens[n], rows.get(n, {}), found.get(n, []), src_of,
+                             windows, fixed)
                     for n in sorted(groups[group], key=lambda n: (rank_of(rows.get(n, {})), n))
-                    if n in per_screen
+                    if n in screens
                 )
                 label = f"<h2>{html.escape(group)}</h2>" if group else ""
                 tag = html.escape(group, quote=True)
                 out.append(f"<section data-group='{tag}'>{label}{made}</section>")
             return "".join(out)
 
-        body = [sheet(screens, windows)]
-        if after:
+        body = []
+        if fixed:
             body.append(
-                "<section class='after'>"
-                f"<h2>{t('After the fix', '수정 후')}</h2>"
-                f"<p class='note'>{t('Shot again after the change. The rings point at the same poses, so the question is whether they still show anything.', '고친 뒤 다시 찍었다. 테두리는 같은 자세를 가리키니 거기에 아직 뭔가 보이는지만 보면 된다.')}</p>"
-                f"{sheet(after, after_windows, True)}</section>"
+                "<p class='note state'>"
+                + t("Shot after the fix. A finding the fix closed is quiet here and has lost "
+                    "its ring; one still open keeps both.",
+                    "고친 뒤 찍었다. 고쳐진 발견은 조용하고 테두리가 없다. 남은 것만 둘 다 들고 있다.")
+                + "</p>"
             )
+        body.append(sheet())
 
-    images = sum(1 for v in list(screens.values()) + list(after.values())
-                 for f in v.values() if f.get("image"))
+    images = sum(1 for v in screens.values() for f in v.values() if f.get("image"))
     where_html = f"<p class='where'>{html.escape(env)}</p>" if env else ""
     out.write_text(
         "<!doctype html><html lang='en' data-lang='en'><meta charset='utf-8'>"
@@ -704,24 +717,21 @@ def main(argv):
     # layout and an empty one is the mistake worth seeing: a run that re-shot over the
     # before pictures, or one that forgot to pass --after, both show up here as a zero
     # and nowhere else.
-    def rows(per_screen):
-        return sum(1 for v in per_screen.values() if any(f.get("image") for f in v.values()))
+    def pose_rows(phone):
+        return sum(
+            1
+            for v in screens.values()
+            for pose, f in v.items()
+            if f.get("image") and pose.startswith("phone-") == phone
+        )
 
-    def pose_rows(per_screen, phone):
-        got = 0
-        for v in per_screen.values():
-            for pose, f in v.items():
-                if f.get("image") and pose.startswith("phone-") == phone:
-                    got += 1
-        return got
-
+    state = "고친 뒤" if fixed else "고치기 전"
     print(f"화면 {len(screens)} · 자세 {len(poses)} · 사진 {images}")
-    print(
-        f"수정 전 듀오 {pose_rows(screens, False)} · iPhone {pose_rows(screens, True)}"
-        f" · 수정 후 듀오 {pose_rows(after, False)} · iPhone {pose_rows(after, True)}"
-    )
-    if not after:
-        print("수정 후 없음. 고친 뒤라면 --after 와 --phone-after 를 준다")
+    print(f"{state}   듀오 {pose_rows(False)} · iPhone {pose_rows(True)}")
+    if fixed:
+        shut = sum(1 for v in found.values() for i in v if "고침" in (i.get("결과") or ""))
+        total = sum(len(v) for v in found.values())
+        print(f"발견 {total} · 고침 {shut} · 남음 {total - shut}")
     print(f"wrote {out}")
     if "--no-open" not in argv:
         subprocess.run(["open", str(out)], capture_output=True)
