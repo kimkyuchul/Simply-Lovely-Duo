@@ -732,10 +732,24 @@ def main(argv):
         shut = sum(1 for v in found.values() for i in v if "고침" in (i.get("결과") or ""))
         total = sum(len(v) for v in found.values())
         print(f"발견 {total} · 고침 {shut} · 남음 {total - shut}")
-    print(f"wrote {out}")
-    if "--no-open" not in argv:
-        subprocess.run(["open", str(out)], capture_output=True)
-        print("열었다")
+    # The path is the one line someone has to find in a wall of output, so it goes last,
+    # alone, absolute and labelled. A relative path in English sits invisible among Korean.
+    full = out.resolve()
+    # Three states, not two. Saying it failed when it was never tried is as wrong as saying
+    # it opened when it did not, and both send the reader looking for a window.
+    if "--no-open" in argv:
+        said = "안 열었다"
+    else:
+        try:
+            ok = subprocess.run(
+                ["open", str(full)], capture_output=True, timeout=20
+            ).returncode == 0
+        except (OSError, subprocess.SubprocessError):
+            ok = False
+        said = "열었다" if ok else "열지 못했다. 위 경로를 브라우저로 연다"
+    print()
+    print(f"보고서  {full}")
+    print(said)
     return 0
 
 

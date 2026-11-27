@@ -132,6 +132,10 @@ def main():
         bad += check("notes written once", count(before, r"<li><i>\d</i>"), 2)
         bad += check("before has no result wording", count(before, r"class='was"), 0)
         bad += check("tail names the state", "고치기 전" in said, True)
+        # The one line someone has to find in a wall of output: last, alone, absolute.
+        tail = [l for l in said.strip().splitlines() if l.strip()][-2:]
+        bad += check("tail ends with the path", tail[0].startswith("보고서  /"), True)
+        bad += check("tail says it was not opened", tail[1], "안 열었다")
 
         # The same file names in four folders: keyed by name alone, one folder's picture
         # was served to all of them, and a 402x874 phone shot filled a 669x951 cell.

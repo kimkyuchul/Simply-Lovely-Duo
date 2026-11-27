@@ -292,6 +292,8 @@ python3 <duo-shoot>/scripts/make_report.py .duo/after \
 터미널에 내는 법은 [../../docs/output.md](../../docs/output.md) 가 정한다. **수가 먼저다.**
 
 ```markdown
+**보고서** `<절대 경로>`   <열렸는지>
+
 ## 고침   1차 <N>/<N> · 2차 <N>/<N> · 남은 화면 <N>
 
 | 지점 | 차수 | 항목 | 화면 | 한 일 | 비용 |
