@@ -85,14 +85,26 @@ python3 scripts/collect_facts.py <레포 경로>
 | 발견 | 뜻 |
 | --- | --- |
 | 런치스크린 키 4개 중 하나도 없음 (익스텐션 제외) | iOS 27 SDK 로 빌드하면 업로드가 `ITMS-90870` 으로 거절된다 |
-| `UIRequiresFullScreen = true` | **내부 가로에서 앱이 검은 띠 안에 갇힌다.** 찍기 전에 빼야 한다. 아래 |
+| `UIRequiresFullScreen = true` | **내부 가로에서 앱이 검은 띠 안에 갇힌다.** iOS 26 에서 deprecated. 찍기 전에 무시시킨다. 아래 |
 
 둘 다 아니면 **그 사실도 한 줄로 적는다.** 안 적으면 안 본 것과 구별되지 않는다.
 
-### `UIRequiresFullScreen` 은 찍기 전에 뺀다
+### `UIRequiresFullScreen` 은 찍기 전에 무시시킨다
 
-세로 자세 둘은 그 키가 켜져 있어도 멀쩡히 선다. **막히는 것은 가로뿐이다.** 그 자세에서
-시스템이 진짜 가로 창을 안 주고 세로 창을 고정 비율 호환 창에 끼운다. 양옆이 검게 남는다.
+세로 자세 둘은 그 키가 켜져 있어도 멀쩡히 선다. **막히는 것은 가로뿐이다.**
+
+[Apple 문서](https://developer.apple.com/documentation/bundleresources/information-property-list/uirequiresfullscreen)
+가 iOS 26 이상에서 이 키가 하는 일을 그대로 적어 뒀다. **iOS 26.0 에서 deprecated 됐다.**
+
+| | |
+| --- | --- |
+| 창 크기를 고정한다 | `Maintains a consistent scene size` |
+| **늘려서 끼운다** | `Scales your app's presentation… rather than changing the size of your app's scene` |
+| **선언은 읽되 안 돌린다** | `Consults the supported interface orientations… but doesn't visually rotate your scene` |
+| 나란히 놓기는 **막지 않는다** | `Allows your app's scene to be on screen with other apps' scenes` |
+
+가운데 둘이 검은 띠다. 마지막 줄이 중요하다. **이 키를 둬도 다른 앱과 나란히 놓인다.**
+26 이상에서 이 키가 사는 대가는 사실상 띠 하나뿐이고, 막아 주던 것은 이미 안 막는다.
 
 **안 빼고 찍으면 네 자세 중 하나가 가짜다.** 그 사진은 앱 레이아웃이 아니라 호환 창을 찍은
 것이라 판정할 것이 없고, 원인을 방향 선언에서 찾게 된다.
@@ -107,11 +119,25 @@ python3 scripts/collect_facts.py <레포 경로>
 선언이 있는 쪽이 띠가 난다. **내부 화면은 선언을 안 보기 때문이고**(아래 4), 띠를 만드는
 것은 이 키다.
 
-빼면 **iPad Split View 와 Stage Manager 도 같이 열린다.** 폭이 네 가지가 아니라 임의가 된다.
-그게 비용이고 숨기지 않는다. 그래도 빼는 쪽이다. 가로를 포기하면 자세 넷 중 하나를 버리는
-것이고, 그러면 듀오 대응이라고 부를 것이 세로 리사이즈밖에 안 남는다.
+#### 지우지 않는다
 
-**사람에게 묻고 뺀다.** 고치는 것은 이 스킬이 아니다.
+통째로 지우면 iOS 26 **아래**에서의 동작까지 바뀐다. 거기서는 이 키가 아직 Split View 를
+막고 화면을 실제로 돌린다. 애플이 그래서 길을 따로 뒀다.
+
+```xml
+<key>UIRequiresFullScreen</key>
+<true/>
+<key>UIRequiresFullScreenIgnoredStartingWithVersion</key>
+<string>27.0</string>
+```
+
+`UIRequiresFullScreenIgnoredStartingWithVersion` 은 **iOS 26.2+** 이고, 적은 버전부터
+시스템이 위 키를 무시한다. `UIRequiresFullScreen` 이 `true` 일 때만 쓰인다.
+
+**구버전은 그대로 두고 듀오만 고친다.** 이게 최소다. 더 가려면 애플이 지정한 대체재가
+`UISceneSizeRestrictions` 와 `prefersInterfaceOrientationLocked` 다.
+
+**사람에게 묻고 넣는다.** 고치는 것은 이 스킬이 아니다.
 
 ## 4. 방향은 두 화면이 다르다
 
