@@ -31,6 +31,16 @@ instead of carrying all eight into context at once.
 - Anyone who wants the floor, not the ceiling. "Make it work" is a finishable task. "Make it
   good on a foldable" is not.
 
+## What a run does
+
+<p align="center">
+    <img width="640px" src="assets/how-duo-runs.svg" alt="Eight steps run top to bottom. The first three only read. A decision in the middle asks how far to go, and its default exit stops the run without changing anything. Three later steps write outside the plugin, and the last one loops back to re-shoot.">
+</p>
+
+The decision in the middle is the whole design. Everything above it reads; nothing above it writes.
+The default exit ends the run with your repository untouched, so the cost of starting is a few
+minutes, not a revert.
+
 ## How to Use This Skill
 
 ### Requirements
