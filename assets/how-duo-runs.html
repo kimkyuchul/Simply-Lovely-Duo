@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How duo runs</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f4f2ee;   /* bone */
+      --color-ink:     #0d1b3e;   /* banner navy */
+      --color-muted:   #4a5878;
+      --color-accent:  #d51728;   /* banner red, darkened to clear 4.5:1 */
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 840px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Data flow · Simply Lovely Duo</p>
+    <h1>How a duo run moves</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 840 436" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="how-duo-runs-title how-duo-runs-desc">
+        <title id="how-duo-runs-title">How a duo run moves</title>
+        <desc id="how-duo-runs-desc">Six steps run left to right across four lanes — the plugin, the user, the repository and the simulator — showing that the user decides the scope after the read-only steps, and that the repository is written at only two of the six steps.</desc>
+        <defs>
+          <marker id="arr-muted" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#4a5878"/></marker>
+          <marker id="arr-accent" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#d51728"/></marker>
+          <marker id="arr-link" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#2b69c9"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f4f2ee"/>
+
+        <!-- lane tint: the plugin lane only -->
+        <rect x="0" y="36" width="840" height="80" fill="#0d1b3e" opacity="0.018"/>
+
+        <!-- lane dividers + legend divider -->
+        <line x1="0" y1="36" x2="840" y2="36" stroke="#0d1b3e" stroke-opacity="0.12" stroke-width="0.8"/>
+        <line x1="0" y1="116" x2="840" y2="116" stroke="#0d1b3e" stroke-opacity="0.12" stroke-width="0.8"/>
+        <line x1="0" y1="196" x2="840" y2="196" stroke="#0d1b3e" stroke-opacity="0.12" stroke-width="0.8"/>
+        <line x1="0" y1="276" x2="840" y2="276" stroke="#0d1b3e" stroke-opacity="0.12" stroke-width="0.8"/>
+        <line x1="0" y1="356" x2="840" y2="356" stroke="#0d1b3e" stroke-opacity="0.12" stroke-width="0.8"/>
+        <!-- label column right border -->
+        <line x1="140" y1="36" x2="140" y2="356" stroke="#0d1b3e" stroke-opacity="0.12" stroke-width="0.8"/>
+
+        <!-- ================= step header chips ================= -->
+        <rect x="180" y="6" width="32" height="16" rx="8" fill="#0d1b3e" opacity="0.12"/>
+        <text x="196" y="14" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="7" font-weight="600" letter-spacing="0.18em" fill="#0d1b3e">01</text>
+        <text x="196" y="29" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="7.5" font-weight="500" letter-spacing="0.18em" fill="#4a5878">CHECK</text>
+
+        <rect x="292" y="6" width="32" height="16" rx="8" fill="#0d1b3e" opacity="0.12"/>
+        <text x="308" y="14" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="7" font-weight="600" letter-spacing="0.18em" fill="#0d1b3e">02</text>
+        <text x="308" y="29" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="7.5" font-weight="500" letter-spacing="0.18em" fill="#4a5878">READ</text>
+
+        <rect x="404" y="6" width="32" height="16" rx="8" fill="#d51728" opacity="0.20"/>
+        <text x="420" y="14" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="7" font-weight="600" letter-spacing="0.18em" fill="#d51728">03</text>
+        <text x="420" y="29" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="7.5" font-weight="500" letter-spacing="0.18em" fill="#d51728">CHOOSE</text>
+
+        <rect x="516" y="6" width="32" height="16" rx="8" fill="#0d1b3e" opacity="0.12"/>
+        <text x="532" y="14" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="7" font-weight="600" letter-spacing="0.18em" fill="#0d1b3e">04</text>
+        <text x="532" y="29" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="7.5" font-weight="500" letter-spacing="0.18em" fill="#4a5878">STAGE</text>
+
+        <rect x="628" y="6" width="32" height="16" rx="8" fill="#0d1b3e" opacity="0.12"/>
+        <text x="644" y="14" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="7" font-weight="600" letter-spacing="0.18em" fill="#0d1b3e">05</text>
+        <text x="644" y="29" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="7.5" font-weight="500" letter-spacing="0.18em" fill="#4a5878">SHOOT</text>
+
+        <rect x="740" y="6" width="32" height="16" rx="8" fill="#0d1b3e" opacity="0.12"/>
+        <text x="756" y="14" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="7" font-weight="600" letter-spacing="0.18em" fill="#0d1b3e">06</text>
+        <text x="756" y="29" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="7.5" font-weight="500" letter-spacing="0.18em" fill="#4a5878">JUDGE</text>
+
+        <!-- ================= lane labels ================= -->
+        <text x="70" y="72" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="7.5" font-weight="500" letter-spacing="0.18em" fill="#4a5878">THE</text>
+        <text x="70" y="84" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="7.5" font-weight="500" letter-spacing="0.18em" fill="#4a5878">PLUGIN</text>
+
+        <text x="70" y="152" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="7.5" font-weight="500" letter-spacing="0.18em" fill="#4a5878">THE</text>
+        <text x="70" y="164" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="7.5" font-weight="500" letter-spacing="0.18em" fill="#4a5878">USER</text>
+
+        <text x="70" y="232" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="7.5" font-weight="500" letter-spacing="0.18em" fill="#4a5878">THE</text>
+        <text x="70" y="244" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="7.5" font-weight="500" letter-spacing="0.18em" fill="#4a5878">REPO</text>
+
+        <text x="70" y="312" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="7.5" font-weight="500" letter-spacing="0.18em" fill="#4a5878">THE</text>
+        <text x="70" y="324" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="7.5" font-weight="500" letter-spacing="0.18em" fill="#4a5878">SIMULATOR</text>
+
+        <!-- ================= arrows (before nodes) ================= -->
+        <!-- 01 -> 02, same lane -->
+        <path d="M246,76 H256" fill="none" stroke="#4a5878" stroke-width="1" marker-end="url(#arr-muted)"/>
+        <!-- 02 -> 03  FOCAL: the plugin hands the findings over and stops -->
+        <path d="M358,76 H412 Q420,76 420,84 V122" fill="none" stroke="#d51728" stroke-width="1.2" marker-end="url(#arr-accent)"/>
+        <!-- 03 -> 04, user's choice comes back up into the plugin lane -->
+        <path d="M470,156 H508 Q516,156 516,148 V110" fill="none" stroke="#4a5878" stroke-width="1" marker-end="url(#arr-muted)"/>
+        <!-- 04 writes the harness into the repo -->
+        <path d="M548,108 V202" fill="none" stroke="#2b69c9" stroke-width="1" marker-end="url(#arr-link)"/>
+        <!-- 04 -> 05 -->
+        <path d="M582,76 H592" fill="none" stroke="#4a5878" stroke-width="1" marker-end="url(#arr-muted)"/>
+        <!-- 05 drives the simulator -->
+        <path d="M644,108 V282" fill="none" stroke="#2b69c9" stroke-width="1" marker-end="url(#arr-link)"/>
+        <!-- 05 -> 06 -->
+        <path d="M694,76 H704" fill="none" stroke="#4a5878" stroke-width="1" marker-end="url(#arr-muted)"/>
+        <!-- 06 writes layout code into the repo -->
+        <path d="M756,108 V202" fill="none" stroke="#2b69c9" stroke-width="1" marker-end="url(#arr-link)"/>
+
+        <!-- focal arrow label: above the horizontal run, 6px gap, clear of both nodes -->
+        <rect x="364" y="58" width="48" height="12" fill="#f4f2ee"/>
+        <text x="367" y="67" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" letter-spacing="0.06em" fill="#d51728">FINDINGS</text>
+
+        <!-- ================= nodes ================= -->
+        <!-- 01 duo-build -->
+        <rect x="146" y="44" width="100" height="64" rx="6" fill="#ffffff" stroke="#0d1b3e" stroke-opacity="0.25" stroke-width="1"/>
+        <rect x="150" y="48" width="18" height="10" rx="3" fill="#0d1b3e" opacity="0.12"/>
+        <text x="159" y="55.5" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="6" font-weight="600" letter-spacing="0.1em" fill="#0d1b3e">PLG</text>
+        <text x="196" y="75" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="9" font-weight="600" fill="#0d1b3e">duo-build</text>
+        <text x="196" y="87" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="6.5" fill="#4a5878">mac gate · repo gate</text>
+        <text x="196" y="99" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="6.5" fill="#5a6885">check_env.py</text>
+
+        <!-- 02 map + scan -->
+        <rect x="258" y="44" width="100" height="64" rx="6" fill="#ffffff" stroke="#0d1b3e" stroke-opacity="0.25" stroke-width="1"/>
+        <rect x="262" y="48" width="18" height="10" rx="3" fill="#0d1b3e" opacity="0.12"/>
+        <text x="271" y="55.5" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="6" font-weight="600" letter-spacing="0.1em" fill="#0d1b3e">PLG</text>
+        <text x="308" y="75" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="9" font-weight="600" fill="#0d1b3e">map · scan</text>
+        <text x="308" y="87" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="6.5" fill="#4a5878">hosts · risky code</text>
+        <text x="308" y="99" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="6.5" fill="#5a6885">reads only</text>
+
+        <!-- 03 the user decides  FOCAL -->
+        <rect x="370" y="124" width="100" height="64" rx="6" fill="#d51728" fill-opacity="0.07" stroke="#d51728" stroke-width="1.2"/>
+        <rect x="374" y="128" width="18" height="10" rx="3" fill="#d51728" opacity="0.20"/>
+        <text x="383" y="135.5" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="6" font-weight="600" letter-spacing="0.1em" fill="#d51728">YOU</text>
+        <text x="420" y="155" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="9" font-weight="600" fill="#0d1b3e">Scope</text>
+        <text x="420" y="167" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="6.5" fill="#4a5878">where · how far</text>
+        <text x="420" y="179" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="6.5" fill="#5a6885">default changes nothing</text>
+
+        <!-- 04 duo-stage -->
+        <rect x="482" y="44" width="100" height="64" rx="6" fill="#ffffff" stroke="#0d1b3e" stroke-opacity="0.25" stroke-width="1"/>
+        <rect x="486" y="48" width="18" height="10" rx="3" fill="#0d1b3e" opacity="0.12"/>
+        <text x="495" y="55.5" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="6" font-weight="600" letter-spacing="0.1em" fill="#0d1b3e">PLG</text>
+        <text x="532" y="75" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="9" font-weight="600" fill="#0d1b3e">duo-stage</text>
+        <text x="532" y="87" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="6.5" fill="#4a5878">stand the screens</text>
+        <text x="532" y="99" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="6.5" fill="#5a6885">screens.md</text>
+
+        <!-- 05 duo-shoot -->
+        <rect x="594" y="44" width="100" height="64" rx="6" fill="#ffffff" stroke="#0d1b3e" stroke-opacity="0.25" stroke-width="1"/>
+        <rect x="598" y="48" width="18" height="10" rx="3" fill="#0d1b3e" opacity="0.12"/>
+        <text x="607" y="55.5" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="6" font-weight="600" letter-spacing="0.1em" fill="#0d1b3e">PLG</text>
+        <text x="644" y="75" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="9" font-weight="600" fill="#0d1b3e">duo-shoot</text>
+        <text x="644" y="87" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="6.5" fill="#4a5878">nine poses</text>
+        <text x="644" y="99" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="6.5" fill="#5a6885">pull_pose.py</text>
+
+        <!-- 06 judge + fix -->
+        <rect x="706" y="44" width="100" height="64" rx="6" fill="#ffffff" stroke="#0d1b3e" stroke-opacity="0.25" stroke-width="1"/>
+        <rect x="710" y="48" width="18" height="10" rx="3" fill="#0d1b3e" opacity="0.12"/>
+        <text x="719" y="55.5" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="6" font-weight="600" letter-spacing="0.1em" fill="#0d1b3e">PLG</text>
+        <text x="756" y="75" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="9" font-weight="600" fill="#0d1b3e">judge · fix</text>
+        <text x="756" y="87" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="6.5" fill="#4a5878">cause, then diff</text>
+        <text x="756" y="99" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="6.5" fill="#5a6885">report.html</text>
+
+        <!-- repo lane: written at 04 and 06 only -->
+        <rect x="482" y="204" width="100" height="64" rx="6" fill="#0d1b3e" fill-opacity="0.03" stroke="#0d1b3e" stroke-opacity="0.30" stroke-width="1"/>
+        <rect x="486" y="208" width="18" height="10" rx="3" fill="#0d1b3e" opacity="0.12"/>
+        <text x="495" y="215.5" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="6" font-weight="600" letter-spacing="0.1em" fill="#0d1b3e">REP</text>
+        <text x="532" y="235" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="9" font-weight="600" fill="#0d1b3e">Harness</text>
+        <text x="532" y="247" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="6.5" fill="#4a5878">two files + one line</text>
+        <text x="532" y="259" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="6.5" fill="#5a6885">revert once</text>
+
+        <rect x="706" y="204" width="100" height="64" rx="6" fill="#0d1b3e" fill-opacity="0.03" stroke="#0d1b3e" stroke-opacity="0.30" stroke-width="1"/>
+        <rect x="710" y="208" width="18" height="10" rx="3" fill="#0d1b3e" opacity="0.12"/>
+        <text x="719" y="215.5" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="6" font-weight="600" letter-spacing="0.1em" fill="#0d1b3e">REP</text>
+        <text x="756" y="235" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="9" font-weight="600" fill="#0d1b3e">Layout code</text>
+        <text x="756" y="247" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="6.5" fill="#4a5878">only what broke</text>
+        <text x="756" y="259" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="6.5" fill="#5a6885">never committed</text>
+
+        <!-- simulator lane: touched at 05 only -->
+        <rect x="594" y="284" width="100" height="64" rx="6" fill="#0d1b3e" fill-opacity="0.03" stroke="#0d1b3e" stroke-opacity="0.30" stroke-width="1"/>
+        <rect x="598" y="288" width="18" height="10" rx="3" fill="#0d1b3e" opacity="0.12"/>
+        <text x="607" y="295.5" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="6" font-weight="600" letter-spacing="0.1em" fill="#0d1b3e">SIM</text>
+        <text x="644" y="315" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="9" font-weight="600" fill="#0d1b3e">iPhone Duo</text>
+        <text x="644" y="327" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="6.5" fill="#4a5878">fold x orientation</text>
+        <text x="644" y="339" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="6.5" fill="#5a6885">agent-device</text>
+
+        <!-- ================= legend ================= -->
+        <text x="144" y="375" font-family="'Geist Mono', ui-monospace, monospace" font-size="7.5" font-weight="500" letter-spacing="0.18em" fill="#5a6885">FLOW</text>
+
+        <line x1="196" y1="372" x2="216" y2="372" stroke="#4a5878" stroke-width="1" marker-end="url(#arr-muted)"/>
+        <text x="224" y="375" font-family="'Geist Mono', ui-monospace, monospace" font-size="7.5" letter-spacing="0.06em" fill="#4a5878">HAND-OFF</text>
+
+        <line x1="300" y1="372" x2="320" y2="372" stroke="#d51728" stroke-width="1.2" marker-end="url(#arr-accent)"/>
+        <text x="328" y="375" font-family="'Geist Mono', ui-monospace, monospace" font-size="7.5" letter-spacing="0.06em" fill="#d51728">YOU DECIDE THE SCOPE</text>
+
+        <line x1="492" y1="372" x2="512" y2="372" stroke="#2b69c9" stroke-width="1" marker-end="url(#arr-link)"/>
+        <text x="520" y="375" font-family="'Geist Mono', ui-monospace, monospace" font-size="7.5" letter-spacing="0.06em" fill="#2b69c9">WRITES OUTSIDE ITSELF</text>
+
+        <text x="144" y="398" font-family="'Geist Mono', ui-monospace, monospace" font-size="7" fill="#5a6885">The empty cells carry the claim: steps 01–03 read and never write, and nothing leaves the plugin lane until you have chosen.</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
