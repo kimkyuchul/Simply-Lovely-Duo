@@ -41,6 +41,30 @@ The decision in the middle is the whole design. Everything above it reads; nothi
 The default exit ends the run with your repository untouched, so the cost of starting is a few
 minutes, not a revert.
 
+## What you get back
+
+One `report.html`. Every pose of every screen, the findings keyed to the shots that show them,
+and — once you run the fix — the same sheet again with the repairs in place. The images are
+embedded, so the file travels as one attachment.
+
+<p align="center">
+    <img width="900px" src="assets/sample-report-fix.png" alt="The same screen before and after the fix. Before: two poses are ringed in red, content runs under the vertical bar, and the wide pose holds one narrow column of cards. After: the rings are gone, the findings read Fixed in green, content stops at the bar, and the wide pose fills with three columns.">
+</p>
+
+Three defects and their repairs, read off one row:
+
+| | Before | After |
+| :- | :- | :- |
+| Safe area | Cards run under the vertical bar, which only moved because `safeAreaInsets.left` was subtracted from both sides | Each edge inset separately, so the bar is cleared wherever it lands |
+| Readable width | A 390pt cap leaves the 951pt pose mostly empty | The cap lifts and the grid goes to three columns |
+| Navigation bar | The app's own bar is pinned to `y=0`, so the top bar covers it | The container's bar is used and sits under the inset |
+
+**These are samples.** `FruitMarket` is a fictional app and the shots are drawn, not captured —
+only the pose windows and safe-area insets are the real measured ones. Open the two pages to
+look around: [before the fix](assets/sample-report-before.html) ·
+[after the fix](assets/sample-report-after.html). GitHub shows HTML as source, so download the
+repository (or the raw file) and open it in a browser.
+
 ## How to Use This Skill
 
 ### Requirements
