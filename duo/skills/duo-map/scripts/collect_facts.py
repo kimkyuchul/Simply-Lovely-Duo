@@ -121,12 +121,16 @@ def collect(root):
                         plist = plistlib.load(handle)
                 except (OSError, ValueError):
                     continue
-                if not isinstance(plist, dict) or "CFBundleIdentifier" not in plist:
+                if not isinstance(plist, dict):
                     continue
-                # Named by what it is not. A modern app target writes no package type at
-                # all, so keeping only APPL would drop the very plist being looked for,
-                # while a framework or a test bundle always says which it is.
+                # Named by what it is not. A modern app target writes neither a package
+                # type nor a bundle identifier into the file, leaving both to build
+                # settings, so requiring either would drop the very plist being looked for.
+                # A framework or a test bundle does say which it is, and a plist that is
+                # some library's configuration carries no UIKit key at all.
                 if plist.get("CFBundlePackageType") in {"FMWK", "BNDL"}:
+                    continue
+                if not any(k.startswith("UI") for k in plist):
                     continue
                 plists.append({
                     "path": rel,
