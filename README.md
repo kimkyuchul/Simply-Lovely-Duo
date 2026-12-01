@@ -15,9 +15,8 @@ Black bars down the sides in landscape. Content sitting under the vertical bar. 
 does not follow when the screen opens and gets wider. All of it goes away once the app has been
 adapted.
 
-What it leaves alone is just as clear. A screen that looks empty on the inner display, or that
-could be laid out better, is a design call and not a defect. A fold is one more size class. Take
-it as a redesign brief and a two-day job becomes a quarter.
+A screen that looks empty on the inner display, or that could be laid out better, is a design
+call and not a defect. It leaves those alone.
 
 Run `/duo` and it goes in order. Eight skills, one subagent and a device MCP server carry a
 repository from the first environment check to a before-and-after report. Each step keeps its
