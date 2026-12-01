@@ -18,7 +18,7 @@ adapted.
 A screen that looks empty on the inner display, or that could be laid out better, is a design
 call and not a defect. It leaves those alone.
 
-Run `/simply-lovely-duo` and it goes in order. Eight skills, one subagent and a device MCP server carry a
+Run `/duo` and it goes in order. Eight skills, one subagent and a device MCP server carry a
 repository from the first environment check to a before-and-after report. Each step keeps its
 rules in its own `SKILL.md`, so the scan rules load when it scans and the fix recipes load when
 it fixes.
@@ -43,7 +43,7 @@ it fixes.
 | 1 | `duo-build` | `check_env.py` checks Xcode and the Duo runtime, then `xcodebuild` runs one simulator build | Pass / stop |
 | 2 | `duo-map` | Reads `Package.swift`, `@main`, `Info.plist`, and the `.swift` count, superclasses and `import`s per directory | Host table |
 | 3 | `duo-scan` | Static scan for `UIScreen.main`, `userInterfaceIdiom` branches, app-made bars and containers, and local wrappers around them. Counts the call sites of each | `.duo/scan.md` |
-| 4 | `simply-lovely-duo` | Asks where to work and how far to go, through `AskUserQuestion` | Your choice |
+| 4 | `duo` | Asks where to work and how far to go, through `AskUserQuestion` | Your choice |
 | 5 | `duo-stage` | Drops `DuoSweep.swift` and `DuoScreens.swift` into a `Duo/` folder in the app target and adds one line at the launch point. Without `DUO_SWEEP=1` it returns on the first line | `.duo/screens.md`, repo change |
 | 6 | `duo-shoot` | Keeps the app up and walks 3 folds × 3 orientations, recording a screenshot plus `window`, `safeAreaInsets` and view count per screen, then pulls them from the container | `.duo/shots/`, `report.html` |
 | 7 | `duo-judge` | Reads the shots and the measurements and keeps only what the fold caused. When a photo cannot settle it, it opens that screen's file | `.duo/findings.md` |
@@ -110,7 +110,7 @@ string**, so you cannot tell them apart by version. `duo-build` asks each runtim
 3. Start a new session and run:
 
    ```
-   /simply-lovely-duo
+   /duo
    ```
 
 The entry skill checks the environment, maps the repository, scans the code, and then **asks you
@@ -161,7 +161,7 @@ Claude Code prompts team members to install it when they open the project.
 
 ### How far it goes
 
-`/simply-lovely-duo` asks this before touching anything, and the default is the one that changes nothing.
+`/duo` asks this before touching anything, and the default is the one that changes nothing.
 
 | | What you get | Does it change the repo? |
 | --- | --- | --- |
