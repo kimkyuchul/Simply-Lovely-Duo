@@ -32,19 +32,46 @@
 
 직접 놓은 `UIToolbar`, 자작 하단 `HStack`, 서브뷰로 더한 `UITabBar` 는 **참여하지 않는다.**
 
-## 1. 바를 옮긴다
+## 1. 탭바를 먼저 본다
+
+**시스템이 좁은 자세에서 먼저 지키는 바가 탭바다.** 기본 compression behavior 가 탭바를
+남기고 바 항목 쪽을 밀어낸다. 헤더 원문이 `On iOS, this behavior prefers the tab bar` 다.
+
+자작 탭바는 **그 대상이 아니다.** 띠는 비고, 탭은 하단에 가로로 그대로 남는다.
+
+**고치는 지점은 하나인데 덮는 화면은 탭 안의 전부다.** 지점당 효과가 제일 크고, 그래서
+상단 바보다 먼저 본다.
+
+| | |
+| --- | --- |
+| 컨테이너로 옮긴다 | `UITabBarController` · `TabView`. **그것만으로 자리를 받는다** |
+| 자작으로 남긴다 | 누르고 있을 때 각 탭의 라벨을 보여 주는 것 같은 세부까지 **전부 직접 만든다** |
+
+### 버전으로 가르지 않는다
+
+```swift
+if #available(iOS 27, *) { TabView { … } } else { <자작 탭바> }   // 하지 않는다
+```
+
+| | |
+| --- | --- |
+| 둘 다 **새 API 가 아니다** | 예전부터 있다. 가를 이유가 없다 |
+| 27 에서 달라지는 것은 **자리뿐** | 같은 코드가 듀오에서 알아서 변으로 간다 |
+| 가르면 **탭바를 둘 유지한다** | OS 에 따라 생김새가 갈린다 |
+
+**진짜 비용은 버전이 아니라 생김새다.** 시스템 탭바로 가면 듀오만이 아니라 **모든 아이폰에서**
+모양이 바뀐다. 그건 디자인 결정이지 기술 결정이 아니다. 2차이고, 범위가 앱 전체이므로
+[duo-fix](../SKILL.md) 의 「언제 묻나」 셋째 칸이다.
+
+## 2. 상단 바를 옮긴다
 
 **앱이 어디까지 와 있는지부터 센다.** 비용이 지점 하나에서 화면 수만큼까지 벌어진다.
 
 | 앱이 | 하는 것 | 비용 |
 | --- | --- | --- |
-| 이미 컨테이너가 주는 바를 쓴다 | 항목에 축과 자리만 준다 (2) | 지점 하나 |
-| 바는 시스템, 항목이 글+그림 커스텀 뷰 | 항목을 바꾼다 (2) | 항목 수만큼 |
+| 이미 컨테이너가 주는 바를 쓴다 | 항목에 축과 자리만 준다 (3) | 지점 하나 |
+| 바는 시스템, 항목이 글+그림 커스텀 뷰 | 항목을 바꾼다 (3) | 항목 수만큼 |
 | 바 자체를 뷰로 그렸다 | 항목을 `navigationItem` 으로 옮긴다 | **공용 컴포넌트면 지점 하나**, 화면마다면 화면 수만큼 |
-
-서브뷰로 더한 `UITabBar` 는 `UITabBarController` 나 `TabView` 로 옮기면 **그것만으로** 동작을
-받는다. 자작으로 남기면 **눌러서 끌 때 각 탭의 라벨을 보여 주는 것** 같은 세부까지 전부
-직접 만들게 된다.
 
 **키보드 accessory 바는 올리지 않는다.** 키보드에 붙여 둔다.
 
@@ -69,7 +96,7 @@ navigationItem.leadingItemGroups = [UIBarButtonItemGroup(...)]
 **유지는 예외다.** 구조가 표준에 안 맞아 다시 못 만들 때만 `verticalBarEdge` 를 구독해 직접
 옮긴다. 그러면 **세로 배치를 앞으로 계속 앱이 책임진다.**
 
-## 2. 항목이 세로 바에 가려면
+## 3. 항목이 세로 바에 가려면
 
 **세로 바에는 아이콘이 들어간다.**
 
@@ -102,7 +129,7 @@ item.badge = .count(unreadCount)
 item.badge = .indicator()   // 점만
 ```
 
-## 3. 순서와 넘침
+## 4. 순서와 넘침
 
 세로 축 맨 위는 **주 네비게이션(뒤로·닫기)** 몫이고, 그다음이 눈에 띄는 동작이다.
 
@@ -126,7 +153,7 @@ navigationItem.additionalOverflowItems = UIDeferredMenuElement({ provider in
 
 **넘침은 듀오만의 일이 아니다.** 외부 화면을 눕히거나 키보드가 뜨면 똑같이 넘친다.
 
-## 4. 툴바와 탭바가 같이 못 설 때
+## 5. 툴바와 탭바가 같이 못 설 때
 
 | 값 | 무엇을 남기나 |
 | --- | --- |
@@ -141,7 +168,7 @@ navigationItem.additionalOverflowItems = UIDeferredMenuElement({ provider in
 navigationItem.verticalBarCompressionBehavior = .prefersBarItems
 ```
 
-## 5. 세로 바를 안 쓰는 화면
+## 6. 세로 바를 안 쓰는 화면
 
 ```swift
 NavigationStack { ContentView().toolbarVerticalBehavior(.disabled) }
@@ -159,7 +186,7 @@ override var preferredVerticalBarBehavior: UIVerticalBarBehavior { .disabled }
 실제로 먹는 값은 컨테이너가 정한다. `NavigationStack` 은 맨 위 뷰, `TabView` 는 선택된 뷰,
 `NavigationSplitView` 는 맨 뒤 열.
 
-## 6. 바 옆에 자기 UI 를 둘 때
+## 7. 바 옆에 자기 UI 를 둘 때
 
 ```swift
 @Environment(\.toolbarVerticalEdge) var edge   // HorizontalEdge?
@@ -170,7 +197,7 @@ FloatingToolPalette()
 
 **지금 바가 보이는지와는 무관하다.** 시스템이 세로 바를 결코 두지 않는 곳에서는 `nil` 이다.
 
-## 7. 투명도를 줄이면 배경이 붙는다
+## 8. 투명도를 줄이면 배경이 붙는다
 
 세로 바에는 기본적으로 스크롤 가장자리 효과가 없다. 그런데 손쉬운 사용의 **"투명도 줄이기"**
 를 켜면 배경을 그린다. **커스텀 뷰 내용은 둘 다에서 읽혀야 한다.** 한 번 켜고 돌아본다.
