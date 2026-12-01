@@ -38,9 +38,19 @@ it fixes.
     <img width="640px" src="assets/how-duo-runs.svg" alt="Eight steps run top to bottom. The first three only read. A decision in the middle asks how far to go, and its default exit stops the run without changing anything. Three later steps write outside the plugin, and the last one loops back to re-shoot.">
 </p>
 
-The decision in the middle is the whole design. Everything above it reads; nothing above it writes.
-The default exit ends the run with your repository untouched, so the cost of starting is a few
-minutes, not a revert.
+| | Skill | What it does | What it leaves |
+| --- | --- | --- | --- |
+| 1 | `duo-build` | `check_env.py` checks Xcode and the Duo runtime, then `xcodebuild` runs one simulator build | Pass / stop |
+| 2 | `duo-map` | Reads `Package.swift`, `@main`, `Info.plist`, and the `.swift` count, superclasses and `import`s per directory | Host table |
+| 3 | `duo-scan` | Static scan for `UIScreen.main`, `userInterfaceIdiom` branches, app-made bars and containers, and local wrappers around them. Counts the call sites of each | `.duo/scan.md` |
+| 4 | `duo` | Asks where to work and how far to go, through `AskUserQuestion` | Your choice |
+| 5 | `duo-stage` | Drops `DuoSweep.swift` and `DuoScreens.swift` into a `Duo/` folder in the app target and adds one line at the launch point. Without `DUO_SWEEP=1` it returns on the first line | `.duo/screens.md`, repo change |
+| 6 | `duo-shoot` | Keeps the app up and walks 3 folds × 3 orientations, recording a screenshot plus `window`, `safeAreaInsets` and view count per screen, then pulls them from the container | `.duo/shots/`, `report.html` |
+| 7 | `duo-judge` | Reads the shots and the measurements and keeps only what the fold caused. When a photo cannot settle it, it opens that screen's file | `.duo/findings.md` |
+| 8 | `duo-fix` | Groups findings by cause, fixes by call site rather than by screen, and shoots again. It does not commit | diff, `.duo/plan.md`, after report |
+
+Steps 1 to 3 only read. Nothing changes in the repository until you choose at step 4, and the
+default choice ends the run there.
 
 ## What you get back
 

@@ -33,8 +33,18 @@ iOS 앱의 iPhone Duo 최소 대응을 돕는 Claude Code 플러그인이다.
     <img width="700px" src="assets/how-duo-runs.ko.svg" alt="여덟 단계가 위에서 아래로 흐른다. 앞의 세 단계는 읽기만 하고, 가운데 분기에서 어디를 어디까지 할지 묻는다. 기본값은 아무것도 바꾸지 않고 거기서 끝난다. 뒤의 세 단계만 플러그인 밖에 쓰고, 마지막 단계는 다시 찍기로 돌아간다.">
 </p>
 
-가운데 분기가 설계의 전부다. 그 위는 전부 읽기만 하고 아무것도 쓰지 않는다. 기본값으로 두면
-레포를 건드리지 않은 채 거기서 끝나니까, 시작하는 비용이 되돌리기가 아니라 몇 분이다.
+| | 스킬 | 하는 일 | 남기는 것 |
+| --- | --- | --- | --- |
+| 1 | `duo-build` | `check_env.py` 로 Xcode 와 듀오 런타임을 확인하고, `xcodebuild` 로 시뮬레이터 빌드를 한 번 돌린다 | 통과 / 중단 |
+| 2 | `duo-map` | `Package.swift`, `@main`, `Info.plist`, 디렉터리별 `.swift` 수와 상속·`import` 를 읽는다 | 호스트 표 |
+| 3 | `duo-scan` | `UIScreen.main`, `userInterfaceIdiom` 분기, 앱이 직접 만든 바와 컨테이너, 그것들을 감싼 래퍼까지 정적 스캔. 각 항목의 사용처 수를 센다 | `.duo/scan.md` |
+| 4 | `duo` | `AskUserQuestion` 으로 어디를 어디까지 할지 받는다 | 사용자의 선택 |
+| 5 | `duo-stage` | `DuoSweep.swift` 와 `DuoScreens.swift` 를 앱 타겟의 `Duo/` 폴더에 넣고 시작 지점에 한 줄 추가. `DUO_SWEEP=1` 없이 뜨면 첫 줄에서 돌아 나온다 | `.duo/screens.md`, 레포 변경 |
+| 6 | `duo-shoot` | 앱을 한 번 띄워 두고 접힘 3 × 방향 3 을 돌며, 화면마다 스크린샷과 `window`·`safeAreaInsets`·뷰 수를 기록해 컨테이너에서 꺼낸다 | `.duo/shots/`, `report.html` |
+| 7 | `duo-judge` | 사진과 측정값을 읽고 듀오 탓인 것만 남긴다. 사진으로 안 갈리면 그 화면 파일을 열어 원인을 짚는다 | `.duo/findings.md` |
+| 8 | `duo-fix` | 발견을 원인으로 묶어 화면이 아니라 지점 단위로 고치고 다시 찍는다. 커밋은 하지 않는다 | diff, `.duo/plan.md`, 전후 보고서 |
+
+1~3 은 읽기만 한다. 4 에서 고르기 전까지 레포는 바뀌지 않고, 기본값은 거기서 끝내는 쪽이다.
 
 ## 손에 남는 것
 
