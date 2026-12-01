@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How duo runs</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f4f2ee;   /* bone */
+      --color-ink:     #0d1b3e;   /* banner navy */
+      --color-muted:   #4a5878;
+      --color-accent:  #d51728;   /* banner red, darkened to clear 4.5:1 */
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 720px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 640px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Flowchart · Simply Lovely Duo</p>
+    <h1>What a duo run does, in order</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 640 800" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="how-duo-runs-title how-duo-runs-desc">
+        <title id="how-duo-runs-title">What a duo run does, in order</title>
+        <desc id="how-duo-runs-desc">Eight steps run top to bottom. The first three only read. A decision in the middle asks how far to go, and its default exit stops the run without changing anything. Three later steps write outside the plugin, and the last one loops back to re-shoot so there is a before and an after.</desc>
+        <defs>
+          <marker id="arr-muted" markerWidth="7" markerHeight="6" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#4a5878"/></marker>
+          <marker id="arr-accent" markerWidth="7" markerHeight="6" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#d51728"/></marker>
+          <marker id="arr-link" markerWidth="7" markerHeight="6" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#2b69c9"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f4f2ee"/>
+
+        <!-- ============ entry ============ -->
+        <text x="200" y="22" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="9" font-weight="600" letter-spacing="0.18em" fill="#4a5878">/duo</text>
+
+        <!-- ============ arrows first ============ -->
+        <path d="M200,28 V52" fill="none" stroke="#4a5878" stroke-width="1" marker-end="url(#arr-muted)"/>
+        <path d="M200,104 V132" fill="none" stroke="#4a5878" stroke-width="1" marker-end="url(#arr-muted)"/>
+        <path d="M200,184 V212" fill="none" stroke="#4a5878" stroke-width="1" marker-end="url(#arr-muted)"/>
+        <path d="M200,264 V288" fill="none" stroke="#4a5878" stroke-width="1" marker-end="url(#arr-muted)"/>
+
+        <!-- gate: default exit stops the run -->
+        <path d="M300,336 H396" fill="none" stroke="#4a5878" stroke-width="1" marker-end="url(#arr-muted)"/>
+        <!-- gate: the other exit keeps going -->
+        <path d="M200,380 V408" fill="none" stroke="#d51728" stroke-width="1.2" marker-end="url(#arr-accent)"/>
+
+        <path d="M200,460 V488" fill="none" stroke="#4a5878" stroke-width="1" marker-end="url(#arr-muted)"/>
+        <path d="M200,540 V568" fill="none" stroke="#4a5878" stroke-width="1" marker-end="url(#arr-muted)"/>
+        <path d="M200,620 V648" fill="none" stroke="#4a5878" stroke-width="1" marker-end="url(#arr-muted)"/>
+
+        <!-- loop: fix re-shoots so there is an after -->
+        <path d="M100,676 H72 Q64,676 64,668 V524 Q64,516 72,516 H92" fill="none" stroke="#4a5878" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arr-muted)"/>
+
+        <!-- writes outside the plugin -->
+        <path d="M300,436 H348" fill="none" stroke="#2b69c9" stroke-width="1" marker-end="url(#arr-link)"/>
+        <path d="M300,516 H348" fill="none" stroke="#2b69c9" stroke-width="1" marker-end="url(#arr-link)"/>
+        <path d="M300,676 H348" fill="none" stroke="#2b69c9" stroke-width="1" marker-end="url(#arr-link)"/>
+
+        <!-- ============ arrow labels (masked, 6-10px gap) ============ -->
+        <rect x="312" y="316" width="72" height="12" fill="#f4f2ee"/>
+        <text x="348" y="325" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" letter-spacing="0.06em" fill="#4a5878">STRUCTURE ONLY</text>
+
+        <rect x="212" y="388" width="76" height="12" fill="#f4f2ee"/>
+        <text x="216" y="397" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" letter-spacing="0.06em" fill="#d51728">REPORT · FIX</text>
+
+        <rect x="4" y="586" width="52" height="12" fill="#f4f2ee"/>
+        <text x="7" y="595" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" letter-spacing="0.06em" fill="#4a5878">RE-SHOOT</text>
+
+        <!-- ============ nodes ============ -->
+        <!-- 01 -->
+        <rect x="100" y="56" width="200" height="48" rx="6" fill="#ffffff" stroke="#0d1b3e" stroke-opacity="0.25" stroke-width="1"/>
+        <text x="112" y="78" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" font-weight="600" letter-spacing="0.18em" fill="#5a6885">01</text>
+        <text x="200" y="78" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="600" fill="#0d1b3e">duo-build</text>
+        <text x="200" y="92" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" fill="#4a5878">mac gate, then repo gate</text>
+
+        <!-- 02 -->
+        <rect x="100" y="136" width="200" height="48" rx="6" fill="#ffffff" stroke="#0d1b3e" stroke-opacity="0.25" stroke-width="1"/>
+        <text x="112" y="158" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" font-weight="600" letter-spacing="0.18em" fill="#5a6885">02</text>
+        <text x="200" y="158" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="600" fill="#0d1b3e">duo-map</text>
+        <text x="200" y="172" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" fill="#4a5878">where the screens live</text>
+
+        <!-- 03 -->
+        <rect x="100" y="216" width="200" height="48" rx="6" fill="#ffffff" stroke="#0d1b3e" stroke-opacity="0.25" stroke-width="1"/>
+        <text x="112" y="238" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" font-weight="600" letter-spacing="0.18em" fill="#5a6885">03</text>
+        <text x="200" y="238" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="600" fill="#0d1b3e">duo-scan</text>
+        <text x="200" y="252" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" fill="#4a5878">what a photo cannot show</text>
+
+        <!-- 04 the decision -->
+        <path d="M200,292 L300,336 L200,380 L100,336 Z" fill="#d51728" fill-opacity="0.07" stroke="#d51728" stroke-width="1.2"/>
+        <text x="200" y="332" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="600" fill="#0d1b3e">04 · duo asks you</text>
+        <text x="200" y="346" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" fill="#4a5878">where, and how far</text>
+
+        <!-- default exit -->
+        <rect x="400" y="318" width="200" height="36" rx="18" fill="#0d1b3e" fill-opacity="0.03" stroke="#0d1b3e" stroke-opacity="0.30" stroke-width="1"/>
+        <text x="500" y="334" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="11" font-weight="600" fill="#0d1b3e">Stop. The default.</text>
+        <text x="500" y="346" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" fill="#4a5878">nothing in the repo changed</text>
+
+        <!-- 05 -->
+        <rect x="100" y="412" width="200" height="48" rx="6" fill="#ffffff" stroke="#0d1b3e" stroke-opacity="0.25" stroke-width="1"/>
+        <text x="112" y="434" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" font-weight="600" letter-spacing="0.18em" fill="#5a6885">05</text>
+        <text x="200" y="434" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="600" fill="#0d1b3e">duo-stage</text>
+        <text x="200" y="448" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" fill="#4a5878">stand the screens up</text>
+
+        <!-- 06 -->
+        <rect x="100" y="492" width="200" height="48" rx="6" fill="#ffffff" stroke="#0d1b3e" stroke-opacity="0.25" stroke-width="1"/>
+        <text x="112" y="514" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" font-weight="600" letter-spacing="0.18em" fill="#5a6885">06</text>
+        <text x="200" y="514" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="600" fill="#0d1b3e">duo-shoot</text>
+        <text x="200" y="528" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" fill="#4a5878">nine poses</text>
+
+        <!-- 07 -->
+        <rect x="100" y="572" width="200" height="48" rx="6" fill="#ffffff" stroke="#0d1b3e" stroke-opacity="0.25" stroke-width="1"/>
+        <text x="112" y="594" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" font-weight="600" letter-spacing="0.18em" fill="#5a6885">07</text>
+        <text x="200" y="594" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="600" fill="#0d1b3e">duo-judge</text>
+        <text x="200" y="608" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" fill="#4a5878">which of it is the fold</text>
+
+        <!-- 08 -->
+        <rect x="100" y="652" width="200" height="48" rx="6" fill="#ffffff" stroke="#0d1b3e" stroke-opacity="0.25" stroke-width="1"/>
+        <text x="112" y="674" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" font-weight="600" letter-spacing="0.18em" fill="#5a6885">08</text>
+        <text x="200" y="674" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="600" fill="#0d1b3e">duo-fix</text>
+        <text x="200" y="688" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" fill="#4a5878">count the sites, then fix</text>
+
+        <!-- ============ side notes: what leaves the plugin ============ -->
+        <text x="356" y="433" font-family="'Geist', system-ui, sans-serif" font-size="10" font-weight="600" fill="#2b69c9">into your repo</text>
+        <text x="356" y="445" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" fill="#4a5878">a harness: two files, one line</text>
+
+        <text x="356" y="513" font-family="'Geist', system-ui, sans-serif" font-size="10" font-weight="600" fill="#2b69c9">into the simulator</text>
+        <text x="356" y="525" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" fill="#4a5878">fold and rotate it, then shoot</text>
+
+        <text x="356" y="673" font-family="'Geist', system-ui, sans-serif" font-size="10" font-weight="600" fill="#2b69c9">into your repo</text>
+        <text x="356" y="685" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" fill="#4a5878">layout code. never committed</text>
+
+        <!-- ============ legend ============ -->
+        <line x1="64" y1="744" x2="576" y2="744" stroke="#0d1b3e" stroke-opacity="0.12" stroke-width="0.8"/>
+
+        <path d="M64,768 H88" fill="none" stroke="#4a5878" stroke-width="1" marker-end="url(#arr-muted)"/>
+        <text x="96" y="771" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" letter-spacing="0.06em" fill="#4a5878">THE NEXT STEP</text>
+
+        <path d="M192,768 H216" fill="none" stroke="#2b69c9" stroke-width="1" marker-end="url(#arr-link)"/>
+        <text x="224" y="771" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" letter-spacing="0.06em" fill="#2b69c9">WRITES OUTSIDE ITSELF</text>
+
+        <path d="M388,760 L400,768 L388,776 L376,768 Z" fill="#d51728" fill-opacity="0.07" stroke="#d51728" stroke-width="1.2"/>
+        <text x="412" y="771" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" letter-spacing="0.06em" fill="#d51728">YOU SET THE SCOPE HERE</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
