@@ -74,6 +74,7 @@ repository (or the raw file) and open it in a browser.
 | **Xcode 27.1+** | Hard stop. A binary linked against an older SDK cannot use the screen edges and will not stand up the vertical bars, no matter what the code says |
 | Duo simulator runtime | No photos. The run falls back to the code-only scan |
 | `agent-device` MCP | There is no public API to fold a simulator, so the plugin ships the device tooling. If it fails to load, you fold it twice by hand |
+| `UIRequiresFullScreen` off in your app | The two landscape poses photograph a compatibility window instead of your layout, so they are not evidence. Portrait still stands; the run says so and drops to the code-only scan. `UIRequiresFullScreenIgnoredStartingWithVersion` (iOS 26.2+) clears it without removing the key |
 
 No certificate, provisioning profile, or developer account — the simulator builds ad-hoc.
 
