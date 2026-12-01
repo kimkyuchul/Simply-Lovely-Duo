@@ -8,28 +8,30 @@
 
 # Simply Lovely Duo
 
-Minimal **iPhone Duo** support for iOS codebases, as a Claude Code plugin — eight skills, one
-subagent, and a device MCP server that walk a repository from "can this Mac even build it" to a
-before-and-after report of what the fold broke.
+A Claude Code plugin that gets an existing iOS app working on the iPhone Duo.
 
-**It fixes what breaks, and nothing else.** A screen that looks cramped on the inner display is a
-design decision, not a defect, so this plugin leaves it alone. The scope ends where the app stops
-working. Picking that line is the whole point: a fold is one more size class, not a redesign
-brief, and treating it as a redesign is how a two-day task becomes a quarter.
+It does one thing. **It finds what an unadapted app runs into on the Duo, and fixes that.**
+Black bars down the sides in landscape. Content sitting under the vertical bar. A layout that
+does not follow when the screen opens and gets wider. All of it goes away once the app has been
+adapted.
 
-A thin entry skill (`/duo`) only sequences the work. Each step's rules live in that step's own
-`SKILL.md`, so the agent loads the scan rules when it scans and the fix recipes when it fixes,
-instead of carrying all eight into context at once.
+What it leaves alone is just as clear. A screen that looks empty on the inner display, or that
+could be laid out better, is a design call and not a defect. A fold is one more size class. Take
+it as a redesign brief and a two-day job becomes a quarter.
 
-## Who this is for
+Run `/duo` and it goes in order. Eight skills, one subagent and a device MCP server carry a
+repository from the first environment check to a before-and-after report. Each step keeps its
+rules in its own `SKILL.md`, so the scan rules load when it scans and the fix recipes load when
+it fixes.
 
-- iOS developers who need an existing app to survive the fold without rewriting its layout.
-- Teams who need **evidence** — a single `report.html` with every pose shot, before and after —
-  rather than one screenshot and an opinion.
-- Engineers without the Duo simulator runtime, who still want the static scan: it reads the code
-  for what a photograph cannot show, and runs before anything touches the repository.
-- Anyone who wants the floor, not the ceiling. "Make it work" is a finishable task. "Make it
-  good on a foldable" is not.
+## Who it is useful to
+
+- iOS developers holding an existing app that has never been adapted. It fixes what broke
+  instead of rewriting the layout.
+- Teams who need evidence to report. Every pose is shot before and after the fix and lands in
+  one `report.html`.
+- Engineers without the Duo simulator runtime. The code scan still runs, and it finishes before
+  anything touches the repository.
 
 ## What a run does
 
@@ -44,7 +46,7 @@ minutes, not a revert.
 ## What you get back
 
 One `report.html`. Every pose of every screen, the findings keyed to the shots that show them,
-and — once you run the fix — the same sheet again with the repairs in place. The images are
+and, once you run the fix, the same sheet again with the repairs in place. The images are
 embedded, so the file travels as one attachment.
 
 <p align="center">
@@ -59,8 +61,8 @@ Three defects and their repairs, read off one row:
 | Readable width | A 390pt cap leaves the 951pt pose mostly empty | The cap lifts and the grid goes to three columns |
 | Navigation bar | The app's own bar is pinned to `y=0`, so the top bar covers it | The container's bar is used and sits under the inset |
 
-**These are samples.** `FruitMarket` is a fictional app and the shots are drawn, not captured —
-only the pose windows and safe-area insets are the real measured ones. Open the two pages to
+**These are samples.** `FruitMarket` is a fictional app and the shots are drawn, not captured.
+Only the pose windows and safe-area insets are the real measured ones. Open the two pages to
 look around: [before the fix](assets/sample-report-before.html) ·
 [after the fix](assets/sample-report-after.html). GitHub shows HTML as source, so download the
 repository (or the raw file) and open it in a browser.
@@ -76,7 +78,7 @@ repository (or the raw file) and open it in a browser.
 | `agent-device` MCP | There is no public API to fold a simulator, so the plugin ships the device tooling. If it fails to load, you fold it twice by hand |
 | `UIRequiresFullScreen` off in your app | The two landscape poses photograph a compatibility window instead of your layout, so they are not evidence. Portrait still stands; the run says so and drops to the code-only scan. `UIRequiresFullScreenIgnoredStartingWithVersion` (iOS 26.2+) clears it without removing the key |
 
-No certificate, provisioning profile, or developer account — the simulator builds ad-hoc.
+No certificate, provisioning profile, or developer account. The simulator builds ad-hoc.
 
 The Duo runtime ships separately from the regular iOS runtime and **both report the same version
 string**, so you cannot tell them apart by version. `duo-build` asks each runtime for its
@@ -107,7 +109,7 @@ where to work and how far to go** before it changes anything.
 
 #### Updating after a release
 
-If Claude Code still shows an older version, refresh the marketplace before updating — Claude Code
+If Claude Code still shows an older version, refresh the marketplace before updating. Claude Code
 reads available versions from your local copy of `.claude-plugin/marketplace.json`:
 
 ```bash
@@ -145,7 +147,7 @@ Claude Code prompts team members to install it when they open the project.
 3. The device MCP server is declared in `.mcp.json`. A tool that does not read it will run the
    code-only path; everything that needs a simulator will stop.
 
-> Installing the skill folders alone — without the plugin manifest — drops `.mcp.json` and
+> Installing the skill folders alone, without the plugin manifest, drops `.mcp.json` and
 > `agents/`, which is most of what makes the photo and judgement steps work. Prefer Option A.
 
 ### How far it goes
