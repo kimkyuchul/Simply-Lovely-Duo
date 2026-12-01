@@ -1,0 +1,15 @@
+{
+  "name": "simply-lovely-duo",
+  "metadata": {
+    "description": "Minimal iPhone Duo support for iOS codebases. Eight skills, one subagent and a device MCP server walk a repository from \"can this Mac build it\" to a before-and-after report of what the fold broke. It fixes what breaks and nothing else."
+  },
+  "owner": {
+    "name": "김규철"
+  },
+  "plugins": [
+    {
+      "name": "simply-lovely-duo",
+      "source": "./"
+    }
+  ]
+}

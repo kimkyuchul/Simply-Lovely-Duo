@@ -80,19 +80,19 @@ GitHub 는 HTML 을 소스로 보여주니 레포를 받거나 raw 파일을 내
 1. 마켓플레이스를 추가한다.
 
    ```bash
-   /plugin marketplace add kimkyuchul/simply-lovely-duo
+   /plugin marketplace add kimkyuchul/Simply-Lovely-Duo
    ```
 
 2. 플러그인을 설치한다.
 
    ```bash
-   /plugin install duo@simply-lovely-duo
+   /plugin install simply-lovely-duo@simply-lovely-duo
    ```
 
 3. 세션을 새로 시작하고 들어간다.
 
    ```
-   /duo
+   /simply-lovely-duo
    ```
 
 진입 스킬이 환경을 확인하고, 레포를 훑고, 코드를 스캔한 다음, **어디를 어디까지 할지 묻고
@@ -114,13 +114,13 @@ GitHub 는 HTML 을 소스로 보여주니 레포를 받거나 raw 파일을 내
 ```json
 {
   "enabledPlugins": {
-    "duo@simply-lovely-duo": true
+    "simply-lovely-duo@simply-lovely-duo": true
   },
   "extraKnownMarketplaces": {
     "simply-lovely-duo": {
       "source": {
         "source": "github",
-        "repo": "kimkyuchul/simply-lovely-duo"
+        "repo": "kimkyuchul/Simply-Lovely-Duo"
       }
     }
   }

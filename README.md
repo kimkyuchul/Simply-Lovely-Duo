@@ -88,19 +88,19 @@ string**, so you cannot tell them apart by version. `duo-build` asks each runtim
 1. Add the marketplace:
 
    ```bash
-   /plugin marketplace add kimkyuchul/simply-lovely-duo
+   /plugin marketplace add kimkyuchul/Simply-Lovely-Duo
    ```
 
 2. Install the plugin:
 
    ```bash
-   /plugin install duo@simply-lovely-duo
+   /plugin install simply-lovely-duo@simply-lovely-duo
    ```
 
 3. Start a new session and run:
 
    ```
-   /duo
+   /simply-lovely-duo
    ```
 
 The entry skill checks the environment, maps the repository, scans the code, and then **asks you
@@ -123,13 +123,13 @@ To offer the plugin to everyone working in a repository, add it to that reposito
 ```json
 {
   "enabledPlugins": {
-    "duo@simply-lovely-duo": true
+    "simply-lovely-duo@simply-lovely-duo": true
   },
   "extraKnownMarketplaces": {
     "simply-lovely-duo": {
       "source": {
         "source": "github",
-        "repo": "kimkyuchul/simply-lovely-duo"
+        "repo": "kimkyuchul/Simply-Lovely-Duo"
       }
     }
   }
