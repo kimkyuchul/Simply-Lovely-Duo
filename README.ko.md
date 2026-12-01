@@ -17,7 +17,7 @@ iOS 앱의 iPhone Duo 최소 대응을 돕는 Claude Code 플러그인이다.
 안쪽 화면이 허전해 보인다거나 더 잘 배치할 수 있다거나 하는 것은 건드리지 않는다. 그건
 디자인 결정이지 고장이 아니다.
 
-`/duo` 로 들어가면 순서대로 간다. 스킬 여덟 개와 서브에이전트 하나, 기기 MCP 서버가 환경
+`/simply-lovely-duo` 로 들어가면 순서대로 간다. 스킬 여덟 개와 서브에이전트 하나, 기기 MCP 서버가 환경
 확인부터 전후 보고서까지 끌고 간다. 규칙은 각 단계가 자기 `SKILL.md` 에 들고 있어서, 스캔할 때
 스캔 규칙을 읽고 고칠 때 수정 레시피를 읽는다.
 
@@ -38,7 +38,7 @@ iOS 앱의 iPhone Duo 최소 대응을 돕는 Claude Code 플러그인이다.
 | 1 | `duo-build` | `check_env.py` 로 Xcode 와 듀오 런타임을 확인하고, `xcodebuild` 로 시뮬레이터 빌드를 한 번 돌린다 | 통과 / 중단 |
 | 2 | `duo-map` | `Package.swift`, `@main`, `Info.plist`, 디렉터리별 `.swift` 수와 상속·`import` 를 읽는다 | 호스트 표 |
 | 3 | `duo-scan` | `UIScreen.main`, `userInterfaceIdiom` 분기, 앱이 직접 만든 바와 컨테이너, 그것들을 감싼 래퍼까지 정적 스캔. 각 항목의 사용처 수를 센다 | `.duo/scan.md` |
-| 4 | `duo` | `AskUserQuestion` 으로 어디를 어디까지 할지 받는다 | 사용자의 선택 |
+| 4 | `simply-lovely-duo` | `AskUserQuestion` 으로 어디를 어디까지 할지 받는다 | 사용자의 선택 |
 | 5 | `duo-stage` | `DuoSweep.swift` 와 `DuoScreens.swift` 를 앱 타겟의 `Duo/` 폴더에 넣고 시작 지점에 한 줄 추가. `DUO_SWEEP=1` 없이 뜨면 첫 줄에서 돌아 나온다 | `.duo/screens.md`, 레포 변경 |
 | 6 | `duo-shoot` | 앱을 한 번 띄워 두고 접힘 3 × 방향 3 을 돌며, 화면마다 스크린샷과 `window`·`safeAreaInsets`·뷰 수를 기록해 컨테이너에서 꺼낸다 | `.duo/shots/`, `report.html` |
 | 7 | `duo-judge` | 사진과 측정값을 읽고 듀오 탓인 것만 남긴다. 사진으로 안 갈리면 그 화면 파일을 열어 원인을 짚는다 | `.duo/findings.md` |
@@ -90,19 +90,19 @@ GitHub 는 HTML 을 소스로 보여주니 레포를 받거나 raw 파일을 내
 1. 마켓플레이스를 추가한다.
 
    ```bash
-   /plugin marketplace add kimkyuchul/simply-lovely-duo
+   /plugin marketplace add kimkyuchul/Simply-Lovely-Duo
    ```
 
 2. 플러그인을 설치한다.
 
    ```bash
-   /plugin install duo@simply-lovely-duo
+   /plugin install simply-lovely-duo@simply-lovely-duo
    ```
 
 3. 세션을 새로 시작하고 들어간다.
 
    ```
-   /duo
+   /simply-lovely-duo
    ```
 
 진입 스킬이 환경을 확인하고, 레포를 훑고, 코드를 스캔한 다음, **어디를 어디까지 할지 묻고
@@ -124,13 +124,13 @@ GitHub 는 HTML 을 소스로 보여주니 레포를 받거나 raw 파일을 내
 ```json
 {
   "enabledPlugins": {
-    "duo@simply-lovely-duo": true
+    "simply-lovely-duo@simply-lovely-duo": true
   },
   "extraKnownMarketplaces": {
     "simply-lovely-duo": {
       "source": {
         "source": "github",
-        "repo": "kimkyuchul/simply-lovely-duo"
+        "repo": "kimkyuchul/Simply-Lovely-Duo"
       }
     }
   }
@@ -152,7 +152,7 @@ GitHub 는 HTML 을 소스로 보여주니 레포를 받거나 raw 파일을 내
 
 ### 어디까지 가나
 
-`/duo` 가 건드리기 전에 묻고, 기본값은 아무것도 안 바꾸는 쪽이다.
+`/simply-lovely-duo` 가 건드리기 전에 묻고, 기본값은 아무것도 안 바꾸는 쪽이다.
 
 | | 손에 남는 것 | 레포를 바꾸나 |
 | --- | --- | --- |

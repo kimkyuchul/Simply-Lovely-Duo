@@ -1,14 +1,15 @@
 {
   "name": "simply-lovely-duo",
-  "description": "iPhone Duo 최소 대응 플러그인",
+  "metadata": {
+    "description": "Minimal iPhone Duo support for iOS codebases. Eight skills, one subagent and a device MCP server walk a repository from \"can this Mac build it\" to a before-and-after report of what the fold broke. It fixes what breaks and nothing else."
+  },
   "owner": {
     "name": "김규철"
   },
   "plugins": [
     {
-      "name": "duo",
-      "source": "./",
-      "description": "듀오에서 깨지는 것만 찾아 고친다. 환경 확인부터 전후 보고서까지 여덟 단계"
+      "name": "simply-lovely-duo",
+      "source": "./"
     }
   ]
 }

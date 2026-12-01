@@ -1,6 +1,6 @@
 ---
-name: duo
-description: "iPhone Duo 최소 대응을 처음부터 끝까지 이끈다. 깨지는 것만 고쳐 동작에 무리가 없게 하는 것이 범위다. 환경과 빌드를 확인하고, 프로젝트 구조를 보여주고, 어디를 어디까지 진행할지 사용자에게 물은 다음 그대로 간다. duo, /duo, '듀오 대응 시작', '듀오 대응 해줘' 에 쓴다."
+name: simply-lovely-duo
+description: "iPhone Duo 최소 대응을 처음부터 끝까지 이끈다. 깨지는 것만 고쳐 동작에 무리가 없게 하는 것이 범위다. 환경과 빌드를 확인하고, 프로젝트 구조를 보여주고, 어디를 어디까지 진행할지 사용자에게 물은 다음 그대로 간다. simply-lovely-duo, /simply-lovely-duo, duo, '듀오 대응 시작', '듀오 대응 해줘' 에 쓴다."
 disable-model-invocation: true
 ---
 

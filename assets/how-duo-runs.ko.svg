@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg viewBox="0 0 700 900" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="how-duo-runs-ko-title how-duo-runs-ko-desc" id="how-duo-runs-ko-root">
-        <title id="how-duo-runs-ko-title">/duo 를 돌리면 일어나는 일</title>
+        <title id="how-duo-runs-ko-title">Simply Lovely Duo 를 돌리면 일어나는 일</title>
         <desc id="how-duo-runs-ko-desc">여덟 단계가 위에서 아래로 흐른다. 앞의 세 단계는 읽기만 하고, 가운데 분기에서 어디를 어디까지 할지 묻는다. 기본값은 아무것도 바꾸지 않고 거기서 끝난다. 뒤의 세 단계만 플러그인 밖에 쓰고, 마지막 단계는 다시 찍기로 돌아가 전후 비교를 만든다.</desc>
         <defs>
       <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
@@ -22,7 +22,7 @@
         <rect width="100%" height="100%" fill="#f4f2ee"/>
 
         <!-- ============ 진입 ============ -->
-        <text x="220" y="24" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="600" letter-spacing="0.18em" fill="#4a5878">/duo</text>
+        <text x="220" y="24" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="600" letter-spacing="0.10em" fill="#4a5878">/simply-lovely-duo</text>
 
         <!-- ============ 화살표 먼저 ============ -->
         <path d="M220,32 V40" fill="none" stroke="#4a5878" stroke-width="1" marker-end="url(#how-duo-runs-ko-arr-muted)"/>
@@ -78,7 +78,7 @@
 
         <!-- 04 분기 -->
         <path d="M220,312 L360,364 L220,416 L80,364 Z" fill="#d51728" fill-opacity="0.07" stroke="#d51728" stroke-width="1.2"/>
-        <text x="220" y="358" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif" font-size="14" font-weight="600" fill="#0d1b3e">04 · duo 가 묻는다</text>
+        <text x="220" y="358" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif" font-size="14" font-weight="600" fill="#0d1b3e">04 · 진입 스킬이 묻는다</text>
         <text x="220" y="378" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif" font-size="12" fill="#4a5878">어디를, 어디까지</text>
 
         <!-- 기본값 출구 -->
