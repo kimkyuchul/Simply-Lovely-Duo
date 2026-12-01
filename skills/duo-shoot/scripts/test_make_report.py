@@ -172,6 +172,10 @@ def main():
         css = (HERE / "report.css").read_text()
         bad += check("note sentence styled by child only",
                      count(css, r"\n\.why span"), 0)
+        # The frame around a shot is an outer shadow and the strip clips at its padding box,
+        # so with no side padding the first and last shot each lose one border.
+        bad += check("strip leaves room for the frame",
+                     count(css, r"\.strip \{[^}]*padding:1px 1px"), 1)
 
         # A renamed column must not read as empty: the cause was 무엇이 before it was 원인.
         (root / "findings.md").write_text(
@@ -195,6 +199,10 @@ def main():
             for folder in ("shots", "phone"):
                 mod.embed(root / folder / "inner-portrait-alpha.png", Path(scratch), cache)
         bad += check("embed keyed by folder and name", len(cache), 2)
+        # Sized and encoded for the lightbox, which blows a shot up to most of the window.
+        bad += check("embedded copy is sized for the zoom", mod.EMBED >= 1400, True)
+        bad += check("embedded copy is jpeg",
+                     all(u.startswith("data:image/jpeg") for u in cache.values() if u), True)
 
         # Nothing judged yet: the first report after shooting carries no verdicts at all.
         (root / "screens.md").unlink()

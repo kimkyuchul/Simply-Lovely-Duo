@@ -147,8 +147,15 @@ section > h2 { font-size:13px; font-weight:400; color:var(--quiet); letter-spaci
 /* Two rows, not one line of boxes. The shots share the top row so they stay bottom-aligned
    however much text sits under them, and everything below starts on the same line. Hanging
    the notes off each figure in a flex row would push its shot up and lose the silhouette. */
+/* The frame around a shot is a 1px shadow, which is painted OUTSIDE the element, and a
+   scroll container clips at its padding box. With no padding the first figure sits on the
+   left edge and the last on the right, so those two lose the side the strip clips: every
+   row showed one shot missing its left border and one missing its right. The padding gives
+   the shadow somewhere to land and the negative margin puts the pictures back where they
+   were. */
 .strip { display:grid; grid-auto-flow:column; grid-auto-columns:max-content;
-         grid-template-rows:1fr auto; gap:0 26px; overflow-x:auto; padding-bottom:4px; }
+         grid-template-rows:1fr auto; gap:0 26px; overflow-x:auto;
+         padding:1px 1px 5px; margin:-1px -1px 0; }
 figure { margin:0; grid-row:span 2; display:grid; grid-template-rows:subgrid; }
 .shot { display:block; padding:0; border:0; border-radius:5px; overflow:hidden; align-self:end;
         background:none; cursor:zoom-in; box-shadow:0 0 0 1px var(--edge); position:relative; }

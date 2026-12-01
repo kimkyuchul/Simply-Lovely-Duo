@@ -111,20 +111,37 @@ def collect(root):
                 manifests.append(rel)
                 continue
 
-            if name == "Info.plist":
+            # Not only the one spelled exactly that way. A repo with a plist per scheme
+            # names the others Staging-Info.plist and the like, and the one that reaches the
+            # build is often not the plain one, so reading only Info.plist reports a file
+            # nobody ships.
+            if name.endswith("Info.plist"):
                 try:
                     with open(path, "rb") as handle:
                         plist = plistlib.load(handle)
                 except (OSError, ValueError):
                     continue
-                if isinstance(plist, dict):
-                    plists.append({
-                        "path": rel,
-                        "bundle_id": plist.get("CFBundleIdentifier"),
-                        "is_extension": "NSExtension" in plist,
-                        "launch_keys": [k for k in LAUNCH_KEYS if k in plist],
-                        "requires_full_screen": bool(plist.get("UIRequiresFullScreen")),
-                    })
+                if not isinstance(plist, dict):
+                    continue
+                # Named by what it is not. A modern app target writes neither a package
+                # type nor a bundle identifier into the file, leaving both to build
+                # settings, so requiring either would drop the very plist being looked for.
+                # A framework or a test bundle does say which it is, and a plist that is
+                # some library's configuration carries no UIKit key at all.
+                if plist.get("CFBundlePackageType") in {"FMWK", "BNDL"}:
+                    continue
+                if not any(k.startswith("UI") for k in plist):
+                    continue
+                plists.append({
+                    "path": rel,
+                    "bundle_id": plist.get("CFBundleIdentifier"),
+                    "is_extension": "NSExtension" in plist,
+                    "launch_keys": [k for k in LAUNCH_KEYS if k in plist],
+                    "requires_full_screen": bool(plist.get("UIRequiresFullScreen")),
+                    "full_screen_ignored_from":
+                        plist.get("UIRequiresFullScreenIgnoredStartingWithVersion"),
+                    "orientations": plist.get("UISupportedInterfaceOrientations"),
+                })
                 continue
 
             if not name.endswith(".swift"):
@@ -187,11 +204,23 @@ def render(facts):
         out += facts["nested_checkouts_not_walked"]
 
     out.append("")
-    out.append("# info.plist\tbundle id\textension\tlaunch keys\tUIRequiresFullScreen")
+    out.append(
+        "# info.plist\tbundle id\textension\tlaunch keys"
+        "\tUIRequiresFullScreen\tignored from\torientations"
+    )
     for p in facts["info_plists"]:
+        # Written short, because what matters is whether landscape is in the list at all.
+        turns = p["orientations"]
+        turns = (
+            "-" if not turns
+            else ",".join(
+                sorted({t.replace("UIInterfaceOrientation", "")[:4] for t in turns})
+            )
+        )
         out.append(
             f"{p['path']}\t{p['bundle_id'] or '-'}\t{'ext' if p['is_extension'] else '-'}\t"
-            f"{','.join(p['launch_keys']) or 'NONE'}\t{p['requires_full_screen']}"
+            f"{','.join(p['launch_keys']) or 'NONE'}\t{p['requires_full_screen']}\t"
+            f"{p['full_screen_ignored_from'] or '-'}\t{turns}"
         )
 
     out.append("")

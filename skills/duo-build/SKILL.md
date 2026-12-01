@@ -123,6 +123,26 @@ xcodebuild ... -sdk iphonesimulator \
 명령만 한 번 고쳐 본다. 스킴을 잘못 골랐거나, 생성 단계를 건너뛰었거나, 워크스페이스 대신
 프로젝트를 열었거나. 두세 번에 안 되면 멈춘다.
 
+### 빌드된 앱을 읽는다
+
+빌드가 됐다고 끝이 아니다. **설정 하나가 사진을 증거가 아니게 만들 수 있다.**
+
+산출물의 `Info.plist` 를 읽는다. **소스의 plist 를 읽지 않는다.** 스킴마다 plist 를 따로
+두는 레포가 있고, 그러면 어느 것이 들어갔는지는 소스만 봐서는 모른다. 들어간 것이 여기 있다.
+
+```bash
+plutil -p "<derivedDataPath>/Build/Products/*-iphonesimulator/<앱>.app/Info.plist"
+```
+
+| 읽은 것 | |
+| --- | --- |
+| `UIRequiresFullScreen` 이 참이고 **무시 키가 없다** | **막는다.** 3 으로 |
+| 지원 방향에 가로가 없다 | 안 막는다. **닫힘 가로 둘은 없는 자세**라고 적어 둔다 |
+
+**첫 줄이 왜 막는 것인가.** 그 키가 살아 있으면 시스템이 창을 늘려 주지 않고 고정 비율
+호환 창에 끼운다. 내부 가로 사진은 앱 레이아웃이 아니라 그 호환 창이 되고, 네 자세 중
+하나가 **판정할 수 없는 사진**이 된다. 찍고 나서 알면 그 자세를 통째로 다시 찍어야 한다.
+
 ## 3. 분류한다
 
 로그의 **첫 `error:`** 가 원인이고 나머지는 대개 그 여파다. 같은 에러가 열 군데면 하나만 적되
@@ -136,8 +156,60 @@ xcodebuild ... -sdk iphonesimulator \
 | **툴체인이 의존성을 거부** | 새 컴파일러가 거부, 최소 배포 타겟 미달, 매크로 플러그인 불일치 | 사용자 |
 | **환경이 빠짐** | 비밀 설정 파일, 도구 미설치 | 사용자 |
 | **코드가 깨짐** | 앱 소스 자체의 오류 | 사용자 |
+| **설정이 사진을 못 쓰게 만든다** | `UIRequiresFullScreen` 이 살아 있다 | 사용자 |
 
 두 번째가 **듀오가 만든 고장**이다. 그렇게 말한다.
+
+마지막은 빌드가 **성공한** 경우다. 에러가 없으니 로그에 안 나오고, 묻지 않으면 그대로
+찍으러 간다.
+
+### `UIRequiresFullScreen` 이 살아 있으면 막는다
+
+세로 자세 둘은 그 키가 켜져 있어도 멀쩡히 선다. **막히는 것은 가로뿐이다.**
+
+[Apple 문서](https://developer.apple.com/documentation/bundleresources/information-property-list/uirequiresfullscreen)
+가 iOS 26 이상에서 이 키가 하는 일을 그대로 적어 뒀다. **iOS 26.0 에서 deprecated 됐다.**
+
+| | |
+| --- | --- |
+| 창 크기를 고정한다 | `Maintains a consistent scene size` |
+| **늘려서 끼운다** | `Scales your app's presentation… rather than changing the size of your app's scene` |
+| **선언은 읽되 안 돌린다** | `Consults the supported interface orientations… but doesn't visually rotate your scene` |
+| 나란히 놓기는 **막지 않는다** | `Allows your app's scene to be on screen with other apps' scenes` |
+
+가운데 둘이 검은 띠다. 마지막 줄이 중요하다. **이 키를 둬도 다른 앱과 나란히 놓인다.**
+26 이상에서 이 키가 사는 대가는 사실상 띠 하나뿐이고, 막아 주던 것은 이미 안 막는다.
+
+**안 빼고 찍으면 네 자세 중 하나가 가짜다.** 그 사진은 앱 레이아웃이 아니라 호환 창을 찍은
+것이라 판정할 것이 없고, 원인을 방향 선언에서 찾게 된다.
+
+**방향 선언과 헷갈리지 않는다.** 둘은 다른 것이고, 겉보기 증상이 같다.
+
+| | 가로 선언 | `UIRequiresFullScreen` | 내부 가로 |
+| --- | --- | --- | --- |
+| 한쪽 | **없음** | 없음 | **꽉 찬다** |
+| 다른 쪽 | **있음** | `true` | **검은 띠** |
+
+선언이 있는 쪽이 띠가 난다. **내부 화면은 선언을 안 보기 때문이고**(아래 4), 띠를 만드는
+것은 이 키다.
+
+#### 지우지 않는다
+
+통째로 지우면 iOS 26 **아래**에서의 동작까지 바뀐다. 거기서는 이 키가 아직 Split View 를
+막고 화면을 실제로 돌린다. 애플이 그래서 길을 따로 뒀다.
+
+```xml
+<key>UIRequiresFullScreen</key>
+<true/>
+<key>UIRequiresFullScreenIgnoredStartingWithVersion</key>
+<string>27.0</string>
+```
+
+`UIRequiresFullScreenIgnoredStartingWithVersion` 은 **iOS 26.2+** 이고, 적은 버전부터
+시스템이 위 키를 무시한다. `UIRequiresFullScreen` 이 `true` 일 때만 쓰인다.
+
+**구버전은 그대로 두고 듀오만 고친다.** 이게 최소다. 더 가려면 애플이 지정한 대체재가
+`UISceneSizeRestrictions` 와 `prefersInterfaceOrientationLocked` 다.
 
 ## 4. 해결 방법을 말하고 묻는다
 

@@ -80,64 +80,23 @@ python3 scripts/collect_facts.py <레포 경로>
 **표보다 먼저다.** 업로드가 막히는 사실이 열 줄짜리 표 뒤에 붙으면 묻힌다. 그리고 이건 구조와
 다른 질문에 답한다. 표는 "어디서 작업하나"고, 이건 "이 프로젝트가 준비됐나"다.
 
-`info_plists` 에서 둘을 본다. **보고만 하고 고치지 않는다.**
+`info_plists` 에서 셋을 본다. **보고만 하고 고치지 않는다.**
 
 | 발견 | 뜻 |
 | --- | --- |
 | 런치스크린 키 4개 중 하나도 없음 (익스텐션 제외) | iOS 27 SDK 로 빌드하면 업로드가 `ITMS-90870` 으로 거절된다 |
-| `UIRequiresFullScreen = true` | **내부 가로에서 앱이 검은 띠 안에 갇힌다.** iOS 26 에서 deprecated. 찍기 전에 무시시킨다. 아래 |
+| `UIRequiresFullScreen = true` | **[duo-build](../duo-build/SKILL.md) 가 빌드된 앱에서 보고 막는다.** 여기서는 수만 적는다 |
+| 지원 방향에 가로가 없음 | 닫힘 가로 두 자세가 **없는 자세**다. [duo-shoot](../duo-shoot/SKILL.md) 이 그걸로 사유를 가른다 |
 
-둘 다 아니면 **그 사실도 한 줄로 적는다.** 안 적으면 안 본 것과 구별되지 않는다.
+아니면 **그 사실도 한 줄로 적는다.** 안 적으면 안 본 것과 구별되지 않는다.
 
-### `UIRequiresFullScreen` 은 찍기 전에 무시시킨다
+### plist 가 여럿이면 어느 것이 쓰이는지 먼저 본다
 
-세로 자세 둘은 그 키가 켜져 있어도 멀쩡히 선다. **막히는 것은 가로뿐이다.**
+스킴마다 plist 를 따로 두는 레포가 있다. `Info.plist` 하나만 보고 말하면 **빌드에 안 들어가는
+파일을 보고하는 것**이고, 고치라고 한 곳을 고쳐도 아무 일도 안 일어난다.
 
-[Apple 문서](https://developer.apple.com/documentation/bundleresources/information-property-list/uirequiresfullscreen)
-가 iOS 26 이상에서 이 키가 하는 일을 그대로 적어 뒀다. **iOS 26.0 에서 deprecated 됐다.**
-
-| | |
-| --- | --- |
-| 창 크기를 고정한다 | `Maintains a consistent scene size` |
-| **늘려서 끼운다** | `Scales your app's presentation… rather than changing the size of your app's scene` |
-| **선언은 읽되 안 돌린다** | `Consults the supported interface orientations… but doesn't visually rotate your scene` |
-| 나란히 놓기는 **막지 않는다** | `Allows your app's scene to be on screen with other apps' scenes` |
-
-가운데 둘이 검은 띠다. 마지막 줄이 중요하다. **이 키를 둬도 다른 앱과 나란히 놓인다.**
-26 이상에서 이 키가 사는 대가는 사실상 띠 하나뿐이고, 막아 주던 것은 이미 안 막는다.
-
-**안 빼고 찍으면 네 자세 중 하나가 가짜다.** 그 사진은 앱 레이아웃이 아니라 호환 창을 찍은
-것이라 판정할 것이 없고, 원인을 방향 선언에서 찾게 된다.
-
-**방향 선언과 헷갈리지 않는다.** 둘은 다른 것이고, 겉보기 증상이 같다.
-
-| | 가로 선언 | `UIRequiresFullScreen` | 내부 가로 |
-| --- | --- | --- | --- |
-| 한쪽 | **없음** | 없음 | **꽉 찬다** |
-| 다른 쪽 | **있음** | `true` | **검은 띠** |
-
-선언이 있는 쪽이 띠가 난다. **내부 화면은 선언을 안 보기 때문이고**(아래 4), 띠를 만드는
-것은 이 키다.
-
-#### 지우지 않는다
-
-통째로 지우면 iOS 26 **아래**에서의 동작까지 바뀐다. 거기서는 이 키가 아직 Split View 를
-막고 화면을 실제로 돌린다. 애플이 그래서 길을 따로 뒀다.
-
-```xml
-<key>UIRequiresFullScreen</key>
-<true/>
-<key>UIRequiresFullScreenIgnoredStartingWithVersion</key>
-<string>27.0</string>
-```
-
-`UIRequiresFullScreenIgnoredStartingWithVersion` 은 **iOS 26.2+** 이고, 적은 버전부터
-시스템이 위 키를 무시한다. `UIRequiresFullScreen` 이 `true` 일 때만 쓰인다.
-
-**구버전은 그대로 두고 듀오만 고친다.** 이게 최소다. 더 가려면 애플이 지정한 대체재가
-`UISceneSizeRestrictions` 와 `prefersInterfaceOrientationLocked` 다.
-
-**사람에게 묻고 넣는다.** 고치는 것은 이 스킬이 아니다.
+**이름으로 맞히지 않는다.** 어느 것이 들어가는지는 빌드 설정에 있고 레포마다 다르다. 전부
+적고, 찍을 스킴이 쓰는 것을 찾아 그 파일로 판단한다.
 
 ## 4. 방향은 두 화면이 다르다
 
