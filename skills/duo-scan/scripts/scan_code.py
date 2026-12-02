@@ -61,12 +61,22 @@ DIRECT = [
      "userInterfaceIdiom 비교", "idiom 으로 레이아웃을 고르지 않는다"),
     ("Device branch", r"\bbounds\.(?:height|width)\s*[=!<>]=\s*\d",
      "기기 치수 비교", "지운다. 듀오에 안 맞는다"),
+    # The one above wants an equals sign, so a threshold written with a bare < or >
+    # went past it. A breakpoint is the same fixed assumption as a device comparison,
+    # and three digits is where a dimension starts and a count stops.
+    ("Device branch", r"\b(?:bounds|size)\.(?:width|height)\s*[<>](?!=)\s*\d{3}",
+     "치수 임계값으로 가르기", "size class 로 가른다. 듀오의 폭은 그 표에 없다"),
     ("Device branch", r"horizontalSizeClass\s*==\s*\.regular",
      "regular 를 iPad 로 보는 코드", "iPhone 도 regular 가 된다"),
     ("Fixed size", r"\.(?:scaleAspectFill|aspectRatio\(contentMode:\s*\.fill)",
      "전면 fill", "size class 나 종횡비로 fit 과 가르거나 초점을 정한다"),
     ("Fixed size", r"\bcontentInset\b(?!\s*=)",
      "contentInset 으로 계산", "adjustedContentInset. safe area 가 빠진다"),
+    # Duo's insets are asymmetric, so doubling one edge is wrong on the device the
+    # app is being adapted for. Only the fix was written down; nothing looked for it,
+    # and a portrait-only app has no line anywhere that ever considered a side inset.
+    ("Fixed size", r"safeAreaInsets\.(?:left|right|top|bottom)\s*\*\s*2",
+     "좌우 인셋을 하나로 계산", "변마다 따로. `bounds.inset(by:)`"),
     ("Custom container", r"=\s*UI(?:Navigation|Tool|Tab)Bar\(",
      "바를 직접 만든다", "컨테이너가 주는 바에 항목을 올린다"),
     ("Custom container", r"setNavigationBarHidden|navigationBar\.isHidden",

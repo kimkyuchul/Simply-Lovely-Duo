@@ -72,9 +72,9 @@ app-resizability-ref-scene-lifecycle-task.md
 | 그룹 | 무엇 | 치환 |
 | --- | --- | --- |
 | **Shared state** | `UIScreen.main` · `UIScreen.screens` · `connectedScenes.first` · `UIWindow(frame:)` · `interfaceOrientation` | 지금 보고 있는 창과 trait 을 읽는다 |
-| **Device branch** | 방향 · `userInterfaceIdiom` · 기기 치수 비교 · `regular` 를 iPad 로 보는 코드 · **그걸 감싼 래퍼** | 쓸 수 있는 크기로 가른다 |
+| **Device branch** | 방향 · `userInterfaceIdiom` · 기기 치수 비교와 **치수 임계값** · `regular` 를 iPad 로 보는 코드 · **그걸 감싼 래퍼** | 쓸 수 있는 크기로 가른다 |
 | **Custom container** | 직접 만든 바 · 시스템 바를 숨기는 줄 | 컨테이너가 주는 바에 올린다 |
-| **Fixed size** | 전면 `fill` · `contentInset` 으로 한 계산 | 아래 |
+| **Fixed size** | 전면 `fill` · `contentInset` 으로 한 계산 · **좌우 인셋을 하나로 계산** | 아래 |
 
 `Fixed size` 는 **후보가 제일 시끄럽다.** 작은 아이콘의 `scaleAspectFill` 은 아무 문제가
 없다. **전면이나 큰 카드에 쓰인 것만** 올린다.
