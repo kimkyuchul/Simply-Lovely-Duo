@@ -42,12 +42,12 @@ it fixes.
 | --- | --- | --- | --- |
 | 1 | `duo-build` | `check_env.py` checks Xcode and the Duo runtime, then `xcodebuild` runs one simulator build | Pass / stop |
 | 2 | `duo-map` | Reads `Package.swift`, `@main`, `Info.plist`, and the `.swift` count, superclasses and `import`s per directory | Host table |
-| 3 | `duo-scan` | Static scan for `UIScreen.main`, `userInterfaceIdiom` branches, app-made bars and containers, and local wrappers around them. Counts the call sites of each | `.duo/scan.md` |
+| 3 | `duo-scan` | Static scan for `UIScreen.main`, `userInterfaceIdiom` branches, dimension thresholds, doubled safe-area insets, app-made bars and containers, and local wrappers around them. Counts the call sites of each | `.duo/scan.md` |
 | 4 | `duo` | Asks where to work and how far to go, through `AskUserQuestion` | Your choice |
 | 5 | `duo-stage` | Drops `DuoSweep.swift` and `DuoScreens.swift` into a `Duo/` folder in the app target and adds one line at the launch point. Without `DUO_SWEEP=1` it returns on the first line | `.duo/screens.md`, repo change |
 | 6 | `duo-shoot` | Keeps the app up and walks 3 folds × 3 orientations, recording a screenshot plus `window`, `safeAreaInsets` and view count per screen, then pulls them from the container | `.duo/shots/`, `report.html` |
 | 7 | `duo-judge` | Reads the shots and the measurements and keeps only what the fold caused. When a photo cannot settle it, it opens that screen's file | `.duo/findings.md` |
-| 8 | `duo-fix` | Groups findings by cause, fixes by call site rather than by screen, and shoots again. It does not commit | diff, `.duo/plan.md`, after report |
+| 8 | `duo-fix` | Groups findings by cause, fixes by call site rather than by screen, and shoots again — or counts the call sites to zero when the scope took no shots. It does not commit | diff, `.duo/plan.md`, after report |
 
 Steps 1 to 3 only read. Nothing changes in the repository until you choose at step 4, and the
 default choice ends the run there.
@@ -166,8 +166,16 @@ Claude Code prompts team members to install it when they open the project.
 | | What you get | Does it change the repo? |
 | --- | --- | --- |
 | **Structure only** (default) | The host map and the code scan | No |
+| Code only | The scan's findings fixed, and `BUILD SUCCEEDED`. No shots, no report | Layout code. **It does not commit** |
 | Through the report | Every pose shot and judged into one `report.html`, images embedded, ready to send | Two files and one line |
 | Through the fix | The report, plus counted fix sites and a second round of shots | Layout code. **It does not commit** |
 
 The default is the read-only one because changing someone else's repository is the hard thing to
 undo.
+
+**Code only** fixes what a photograph was never evidence for. The lines the scan finds draw
+correctly today and go wrong when the window changes, so dropping the shots costs nothing there
+— and it is the only lane that runs on a Mac without the Duo runtime. Its evidence is the fixed
+symbol's call sites going to zero, plus the build. What it cannot see is a size read once and
+kept, which shows up when the app is unfolded and not in a scan; the question says so when it
+asks.
